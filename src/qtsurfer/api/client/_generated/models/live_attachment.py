@@ -9,6 +9,8 @@ from attrs import field as _attrs_field
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
+    from ..models.live_attachment_data import LiveAttachmentData
+    from ..models.live_attachment_transition import LiveAttachmentTransition
     from ..models.live_source import LiveSource
 
 
@@ -33,10 +35,19 @@ class LiveAttachment:
         ref (str | Unset): The `ref` it was attached with, when there was one.
         reason (str | Unset): Why it is `DETACHED` or `REFUSED`, when there is something to say: `OWNER` (you detached
             it), `REFUSED` (the platform refused it), `POOL_GONE` (a `dex` pool stopped being followed), `CAPACITY` (the
-            platform has no room to follow it), `STRATEGY` (the strategy asked for it) or `NO_DATA` (an instrument of a
-            centralized exchange that the platform does not capture sent nothing for five minutes). The set may grow.
+            platform has no room to follow it), `STRATEGY` (the strategy asked for it) or `NO_DATA` (the platform has had no
+            data for the source for a while: an instrument of a centralized exchange that it does not capture, or a `dex`
+            pool or token whose data does not arrive). The set may grow.
         message (str | Unset): A sentence saying more about a `REFUSED` attachment. Do not parse it.
+        data (LiveAttachmentData | Unset): What the notice that made this attachment carried in its `data`, as text, the
+            same keys and values the strategy reads in `onAttach`. Absent for an attachment that does not come from a notice
+            and for a notice that carried none.
         effective_at_ms (int | Unset): Epoch milliseconds, when the last change to this attachment takes effect.
+        transitions (list[LiveAttachmentTransition] | Unset): Every change of this attachment, oldest first: each new
+            `state`, or the same state with a new `reason` or
+            `message`, and when it happened. So for a source the run let go you can tell since when it was read, and
+            read the `message` of an earlier refusal. An attachment made before this was kept has one entry, its state
+            at that time.
     """
 
     attachment_id: str
@@ -48,7 +59,9 @@ class LiveAttachment:
     ref: str | Unset = UNSET
     reason: str | Unset = UNSET
     message: str | Unset = UNSET
+    data: LiveAttachmentData | Unset = UNSET
     effective_at_ms: int | Unset = UNSET
+    transitions: list[LiveAttachmentTransition] | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -70,7 +83,18 @@ class LiveAttachment:
 
         message = self.message
 
+        data: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.data, Unset):
+            data = self.data.to_dict()
+
         effective_at_ms = self.effective_at_ms
+
+        transitions: list[dict[str, Any]] | Unset = UNSET
+        if not isinstance(self.transitions, Unset):
+            transitions = []
+            for transitions_item_data in self.transitions:
+                transitions_item = transitions_item_data.to_dict()
+                transitions.append(transitions_item)
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
@@ -92,13 +116,19 @@ class LiveAttachment:
             field_dict["reason"] = reason
         if message is not UNSET:
             field_dict["message"] = message
+        if data is not UNSET:
+            field_dict["data"] = data
         if effective_at_ms is not UNSET:
             field_dict["effectiveAtMs"] = effective_at_ms
+        if transitions is not UNSET:
+            field_dict["transitions"] = transitions
 
         return field_dict
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.live_attachment_data import LiveAttachmentData
+        from ..models.live_attachment_transition import LiveAttachmentTransition
         from ..models.live_source import LiveSource
 
         d = dict(src_dict)
@@ -120,7 +150,23 @@ class LiveAttachment:
 
         message = d.pop("message", UNSET)
 
+        _data = d.pop("data", UNSET)
+        data: LiveAttachmentData | Unset
+        if isinstance(_data, Unset):
+            data = UNSET
+        else:
+            data = LiveAttachmentData.from_dict(_data)
+
         effective_at_ms = d.pop("effectiveAtMs", UNSET)
+
+        _transitions = d.pop("transitions", UNSET)
+        transitions: list[LiveAttachmentTransition] | Unset = UNSET
+        if _transitions is not UNSET:
+            transitions = []
+            for transitions_item_data in _transitions:
+                transitions_item = LiveAttachmentTransition.from_dict(transitions_item_data)
+
+                transitions.append(transitions_item)
 
         live_attachment = cls(
             attachment_id=attachment_id,
@@ -132,7 +178,9 @@ class LiveAttachment:
             ref=ref,
             reason=reason,
             message=message,
+            data=data,
             effective_at_ms=effective_at_ms,
+            transitions=transitions,
         )
 
         live_attachment.additional_properties = d

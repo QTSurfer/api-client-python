@@ -18,13 +18,13 @@ T = TypeVar("T", bound="LiveSignalPage")
 
 @_attrs_define
 class LiveSignalPage:
-    """One page of a run's recorded signals, oldest first.
+    """One page of a run's recorded signals, in the requested order.
 
     Attributes:
         signals (list[LiveSignal]):
-        available_since_ms (int | Unset): The oldest moment this run's signals can still be read from. Absent when the
-            run has produced nothing yet. It moves forward over time as older signals are discarded, so a `sinceMs` earlier
-            than this is served from here instead.
+        available_since_ms (int | Unset): The oldest moment this run's signals can still be read from. Absent while
+            nothing is retained yet. It moves forward over time as older signals are discarded, so a `sinceMs` earlier than
+            this is served from here instead.
         field_links (PublicLiveListLinks | Unset): Present only when another page exists.
     """
 

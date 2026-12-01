@@ -33,9 +33,9 @@ class LivePaperConfig:
             sell_fee_rate (float | Unset): Sell-side fee rate; overrides `feeRate`.
             fee_leg (LivePaperConfigFeeLeg | Unset): Which asset fees are charged in. Case-insensitive on start. Default:
                 LivePaperConfigFeeLeg.RECEIVED.
-            percent_amount_to_lock (float | Unset): Share of the account's free balance each entry locks, in percent.
-                Omitted, the strategy's own setting applies, and without one 10% (the whole free balance, as a backtest, with
-                `accounts: instrument`, where nothing is shared).
+            percent_amount_to_lock (float | Unset): Share of the account's funds each entry locks, in percent, never more
+                than the balance that is free. Omitted, the strategy's own setting applies, and without one 10% (the whole free
+                balance, as a backtest, with `accounts: instrument`, where nothing is shared).
             output (LivePaperConfigOutput | Unset): `separate` keeps paper output out of the run's signals (read it with
                 `GET /live/{runId}/paper`); `mix` also interleaves it into the run's signals as `type: paper`, right after the
                 signal that caused it. Default: LivePaperConfigOutput.SEPARATE.

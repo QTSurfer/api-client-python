@@ -104,7 +104,9 @@ def sync_detailed(
     runs it
     fed, and counts against your plan again. The same code sent again to the same subscription answers
     it
-    unchanged.
+    unchanged. A code of another offer of the channel cannot renew it (`reason: OTHER_OFFER`); to move
+    to that
+    offer, cancel the subscription and redeem the code.
 
     Args:
         subscription_id (str):
@@ -144,7 +146,9 @@ def sync(
     runs it
     fed, and counts against your plan again. The same code sent again to the same subscription answers
     it
-    unchanged.
+    unchanged. A code of another offer of the channel cannot renew it (`reason: OTHER_OFFER`); to move
+    to that
+    offer, cancel the subscription and redeem the code.
 
     Args:
         subscription_id (str):
@@ -179,7 +183,9 @@ async def asyncio_detailed(
     runs it
     fed, and counts against your plan again. The same code sent again to the same subscription answers
     it
-    unchanged.
+    unchanged. A code of another offer of the channel cannot renew it (`reason: OTHER_OFFER`); to move
+    to that
+    offer, cancel the subscription and redeem the code.
 
     Args:
         subscription_id (str):
@@ -217,7 +223,9 @@ async def asyncio(
     runs it
     fed, and counts against your plan again. The same code sent again to the same subscription answers
     it
-    unchanged.
+    unchanged. A code of another offer of the channel cannot renew it (`reason: OTHER_OFFER`); to move
+    to that
+    offer, cancel the subscription and redeem the code.
 
     Args:
         subscription_id (str):

@@ -11,9 +11,10 @@ T = TypeVar("T", bound="SignalNoticeRequestData")
 
 @_attrs_define
 class SignalNoticeRequestData:
-    """Anything else you want subscribers to read with the notice, as text: up to 16 entries, each key lower case (letters,
+    """Anything else you want subscribers to read with the notice, as text: up to 32 entries, each key lower case (letters,
     digits, `_`, parts separated by `.`, up to 64 characters) and each value 1 to 256 characters with no control
-    characters. It is shown with the delivery; it does not reach the strategy.
+    characters. It is shown with the delivery, and the strategy of the run the notice feeds reads it in `onAttach` (see
+    the Signals guide).
 
     """
 

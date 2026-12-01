@@ -28,6 +28,9 @@ class SignalDelivery:
             status (str): `PENDING`, `ATTACHED`, `REFUSED`, `EXPIRED` or `SKIPPED` (see `GET
                 /signals/subscriptions/{subscriptionId}/deliveries`). The set may grow.
             run_id (str | Unset): The run the delivery is for.
+            subscription_id (str | Unset): The subscription it came through. In `GET /live/{runId}/deliveries`.
+            channel_id (str | Unset): The channel it came from. In `GET /live/{runId}/deliveries`.
+            channel_name (str | Unset): That channel's name. In `GET /live/{runId}/deliveries`.
             source (SignalNoticeSource | Unset): The instrument a notice is about: `LiveSourceRequest` without `type`, which
                 is the subscription's to say, and with the instruments named one by one.
             data (SignalDeliveryData | Unset): The notice's text. Present from `dueAtMs` on.
@@ -48,6 +51,9 @@ class SignalDelivery:
     due_at_ms: int
     status: str
     run_id: str | Unset = UNSET
+    subscription_id: str | Unset = UNSET
+    channel_id: str | Unset = UNSET
+    channel_name: str | Unset = UNSET
     source: SignalNoticeSource | Unset = UNSET
     data: SignalDeliveryData | Unset = UNSET
     reason: str | Unset = UNSET
@@ -66,6 +72,12 @@ class SignalDelivery:
         status = self.status
 
         run_id = self.run_id
+
+        subscription_id = self.subscription_id
+
+        channel_id = self.channel_id
+
+        channel_name = self.channel_name
 
         source: dict[str, Any] | Unset = UNSET
         if not isinstance(self.source, Unset):
@@ -95,6 +107,12 @@ class SignalDelivery:
         )
         if run_id is not UNSET:
             field_dict["runId"] = run_id
+        if subscription_id is not UNSET:
+            field_dict["subscriptionId"] = subscription_id
+        if channel_id is not UNSET:
+            field_dict["channelId"] = channel_id
+        if channel_name is not UNSET:
+            field_dict["channelName"] = channel_name
         if source is not UNSET:
             field_dict["source"] = source
         if data is not UNSET:
@@ -126,6 +144,12 @@ class SignalDelivery:
 
         run_id = d.pop("runId", UNSET)
 
+        subscription_id = d.pop("subscriptionId", UNSET)
+
+        channel_id = d.pop("channelId", UNSET)
+
+        channel_name = d.pop("channelName", UNSET)
+
         _source = d.pop("source", UNSET)
         source: SignalNoticeSource | Unset
         if isinstance(_source, Unset):
@@ -154,6 +178,9 @@ class SignalDelivery:
             due_at_ms=due_at_ms,
             status=status,
             run_id=run_id,
+            subscription_id=subscription_id,
+            channel_id=channel_id,
+            channel_name=channel_name,
             source=source,
             data=data,
             reason=reason,

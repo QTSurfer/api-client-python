@@ -78,6 +78,9 @@ class Account:
                 and its segment) your account may import from an exchange's history in a calendar month (UTC). Importing the
                 same instrument again in the month costs nothing. The largest whole number means no limit. Absent on a platform
                 that has not adopted it. Example: 20.
+            max_collections (int | Unset): Maximum number of dataset collections your plan lets you keep. A new one past it
+                is refused with `429` and `reason: PLAN_LIMIT`. The largest whole number means no limit of the plan; the
+                platform's own limit still applies. The Datasets guide, "Collections by plan", lists them. Example: 2.
     """
 
     user_id: str
@@ -96,6 +99,7 @@ class Account:
     api_key_expires_at: datetime.datetime | None | Unset = UNSET
     max_cex_history_days: int | Unset = UNSET
     max_cex_import_instruments_per_month: int | Unset = UNSET
+    max_collections: int | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -137,6 +141,8 @@ class Account:
 
         max_cex_import_instruments_per_month = self.max_cex_import_instruments_per_month
 
+        max_collections = self.max_collections
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -162,6 +168,8 @@ class Account:
             field_dict["maxCexHistoryDays"] = max_cex_history_days
         if max_cex_import_instruments_per_month is not UNSET:
             field_dict["maxCexImportInstrumentsPerMonth"] = max_cex_import_instruments_per_month
+        if max_collections is not UNSET:
+            field_dict["maxCollections"] = max_collections
 
         return field_dict
 
@@ -218,6 +226,8 @@ class Account:
 
         max_cex_import_instruments_per_month = d.pop("maxCexImportInstrumentsPerMonth", UNSET)
 
+        max_collections = d.pop("maxCollections", UNSET)
+
         account = cls(
             user_id=user_id,
             tier=tier,
@@ -235,6 +245,7 @@ class Account:
             api_key_expires_at=api_key_expires_at,
             max_cex_history_days=max_cex_history_days,
             max_cex_import_instruments_per_month=max_cex_import_instruments_per_month,
+            max_collections=max_collections,
         )
 
         account.additional_properties = d

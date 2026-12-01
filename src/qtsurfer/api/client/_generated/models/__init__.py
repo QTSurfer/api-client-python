@@ -66,6 +66,7 @@ from .dataset_with_links_data_format import DatasetWithLinksDataFormat
 from .dataset_with_links_links import DatasetWithLinksLinks
 from .dataset_with_links_links_self import DatasetWithLinksLinksSelf
 from .declared_property import DeclaredProperty
+from .declared_property_type import DeclaredPropertyType
 from .delete_dataset_response_200 import DeleteDatasetResponse200
 from .delete_strategy_response_200 import DeleteStrategyResponse200
 from .download_klines_format import DownloadKlinesFormat
@@ -94,6 +95,7 @@ from .execute_sweep_result_status import ExecuteSweepResultStatus
 from .finalize_dataset_upload_response_202 import FinalizeDatasetUploadResponse202
 from .get_backtest_result_response_202 import GetBacktestResultResponse202
 from .get_live_run_paper_equity_measure import GetLiveRunPaperEquityMeasure
+from .get_live_run_signals_order import GetLiveRunSignalsOrder
 from .get_strategy_code_response_200 import GetStrategyCodeResponse200
 from .get_sweep_result_objective import GetSweepResultObjective
 from .get_sweep_result_order import GetSweepResultOrder
@@ -117,8 +119,15 @@ from .list_strategies_response_200 import ListStrategiesResponse200
 from .live_attachment import LiveAttachment
 from .live_attachment_accepted import LiveAttachmentAccepted
 from .live_attachment_accepted_state import LiveAttachmentAcceptedState
+from .live_attachment_data import LiveAttachmentData
+from .live_attachment_transition import LiveAttachmentTransition
 from .live_command_result import LiveCommandResult
 from .live_connection_token import LiveConnectionToken
+from .live_instrument import LiveInstrument
+from .live_instrument_attachment import LiveInstrumentAttachment
+from .live_instrument_page import LiveInstrumentPage
+from .live_instrument_paper import LiveInstrumentPaper
+from .live_instrument_source import LiveInstrumentSource
 from .live_list_response import LiveListResponse
 from .live_paper import LivePaper
 from .live_paper_account import LivePaperAccount
@@ -149,6 +158,7 @@ from .live_run_stage import LiveRunStage
 from .live_run_stats import LiveRunStats
 from .live_run_summary import LiveRunSummary
 from .live_run_summary_desired import LiveRunSummaryDesired
+from .live_run_summary_names import LiveRunSummaryNames
 from .live_run_summary_stage import LiveRunSummaryStage
 from .live_run_summary_visibility import LiveRunSummaryVisibility
 from .live_run_visibility import LiveRunVisibility
@@ -168,6 +178,9 @@ from .live_source_type import LiveSourceType
 from .live_source_venue_type import LiveSourceVenueType
 from .live_stream_revoked import LiveStreamRevoked
 from .live_stream_url import LiveStreamUrl
+from .live_trade import LiveTrade
+from .live_trade_instrument import LiveTradeInstrument
+from .live_trade_page import LiveTradePage
 from .minted_signal_code import MintedSignalCode
 from .notice import Notice
 from .notice_provenance import NoticeProvenance
@@ -331,6 +344,7 @@ __all__ = (
     "DatasetWithLinksLinksSelf",
     "DataSourceType",
     "DeclaredProperty",
+    "DeclaredPropertyType",
     "DeleteDatasetResponse200",
     "DeleteStrategyResponse200",
     "DownloadKlinesFormat",
@@ -359,6 +373,7 @@ __all__ = (
     "FinalizeDatasetUploadResponse202",
     "GetBacktestResultResponse202",
     "GetLiveRunPaperEquityMeasure",
+    "GetLiveRunSignalsOrder",
     "GetStrategyCodeResponse200",
     "GetSweepResultObjective",
     "GetSweepResultOrder",
@@ -382,8 +397,15 @@ __all__ = (
     "LiveAttachment",
     "LiveAttachmentAccepted",
     "LiveAttachmentAcceptedState",
+    "LiveAttachmentData",
+    "LiveAttachmentTransition",
     "LiveCommandResult",
     "LiveConnectionToken",
+    "LiveInstrument",
+    "LiveInstrumentAttachment",
+    "LiveInstrumentPage",
+    "LiveInstrumentPaper",
+    "LiveInstrumentSource",
     "LiveListResponse",
     "LivePaper",
     "LivePaperAccount",
@@ -414,6 +436,7 @@ __all__ = (
     "LiveRunStats",
     "LiveRunSummary",
     "LiveRunSummaryDesired",
+    "LiveRunSummaryNames",
     "LiveRunSummaryStage",
     "LiveRunSummaryVisibility",
     "LiveRunVisibility",
@@ -433,6 +456,9 @@ __all__ = (
     "LiveSourceVenueType",
     "LiveStreamRevoked",
     "LiveStreamUrl",
+    "LiveTrade",
+    "LiveTradeInstrument",
+    "LiveTradePage",
     "MintedSignalCode",
     "Notice",
     "NoticeProvenance",

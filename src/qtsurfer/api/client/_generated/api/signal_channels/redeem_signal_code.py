@@ -107,6 +107,18 @@ def sync_detailed(
     (`200`), so a
     retried request is safe; a code someone else redeemed is `409` with `reason: CODE_USED`.
 
+    You hold one subscription to a channel at a time. A code of a channel you already subscribe to is
+    `409` with
+    `reason: ALREADY_SUBSCRIBED`, and the code is **not used**: renew that subscription with a code of
+    its own offer
+    (`POST /signals/subscriptions/{subscriptionId}/renew`), or cancel it first to subscribe with another
+    offer. An
+    expired subscription still holds the channel, because renewing it is what it is for (it does not
+    count against
+    your plan's limit, which is a different count); one you cancelled, or that was revoked, does not
+    hold it. It is
+    checked before your plan's limit.
+
     Args:
         body (SignalCodeRedemption):
 
@@ -145,6 +157,18 @@ def sync(
     (`200`), so a
     retried request is safe; a code someone else redeemed is `409` with `reason: CODE_USED`.
 
+    You hold one subscription to a channel at a time. A code of a channel you already subscribe to is
+    `409` with
+    `reason: ALREADY_SUBSCRIBED`, and the code is **not used**: renew that subscription with a code of
+    its own offer
+    (`POST /signals/subscriptions/{subscriptionId}/renew`), or cancel it first to subscribe with another
+    offer. An
+    expired subscription still holds the channel, because renewing it is what it is for (it does not
+    count against
+    your plan's limit, which is a different count); one you cancelled, or that was revoked, does not
+    hold it. It is
+    checked before your plan's limit.
+
     Args:
         body (SignalCodeRedemption):
 
@@ -177,6 +201,18 @@ async def asyncio_detailed(
     A code is used once. Sending the same code again yourself answers the subscription it gave you
     (`200`), so a
     retried request is safe; a code someone else redeemed is `409` with `reason: CODE_USED`.
+
+    You hold one subscription to a channel at a time. A code of a channel you already subscribe to is
+    `409` with
+    `reason: ALREADY_SUBSCRIBED`, and the code is **not used**: renew that subscription with a code of
+    its own offer
+    (`POST /signals/subscriptions/{subscriptionId}/renew`), or cancel it first to subscribe with another
+    offer. An
+    expired subscription still holds the channel, because renewing it is what it is for (it does not
+    count against
+    your plan's limit, which is a different count); one you cancelled, or that was revoked, does not
+    hold it. It is
+    checked before your plan's limit.
 
     Args:
         body (SignalCodeRedemption):
@@ -213,6 +249,18 @@ async def asyncio(
     A code is used once. Sending the same code again yourself answers the subscription it gave you
     (`200`), so a
     retried request is safe; a code someone else redeemed is `409` with `reason: CODE_USED`.
+
+    You hold one subscription to a channel at a time. A code of a channel you already subscribe to is
+    `409` with
+    `reason: ALREADY_SUBSCRIBED`, and the code is **not used**: renew that subscription with a code of
+    its own offer
+    (`POST /signals/subscriptions/{subscriptionId}/renew`), or cancel it first to subscribe with another
+    offer. An
+    expired subscription still holds the channel, because renewing it is what it is for (it does not
+    count against
+    your plan's limit, which is a different count); one you cancelled, or that was revoked, does not
+    hold it. It is
+    checked before your plan's limit.
 
     Args:
         body (SignalCodeRedemption):

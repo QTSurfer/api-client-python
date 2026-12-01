@@ -21,14 +21,15 @@ class SignalNoticeRequest:
     Attributes:
         source (SignalNoticeSource): The instrument a notice is about: `LiveSourceRequest` without `type`, which is the
             subscription's to say, and with the instruments named one by one.
-        ref (str | Unset): A string of yours. Sending the same `ref` to the same channel answers the notice it already
-            made.
+        ref (str | Unset): A string of yours that names the alert, not the instrument (`source` says which). Sending the
+            same `ref` to the same channel while the notice it made has not expired answers that notice; once it has
+            expired, the same `ref` makes a new notice.
         expires_in (int | Unset): Seconds the notice is worth acting on. A delivery not made by then is `EXPIRED`.
             Default: 300.
         data (SignalNoticeRequestData | Unset): Anything else you want subscribers to read with the notice, as text: up
-            to 16 entries, each key lower case (letters, digits, `_`, parts separated by `.`, up to 64 characters) and each
-            value 1 to 256 characters with no control characters. It is shown with the delivery; it does not reach the
-            strategy.
+            to 32 entries, each key lower case (letters, digits, `_`, parts separated by `.`, up to 64 characters) and each
+            value 1 to 256 characters with no control characters. It is shown with the delivery, and the strategy of the run
+            the notice feeds reads it in `onAttach` (see the Signals guide).
     """
 
     source: SignalNoticeSource

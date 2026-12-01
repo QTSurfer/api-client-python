@@ -1,6 +1,6 @@
 [project]
 name = "qtsurfer-api-client"
-version = "0.128.70"
+version = "0.128.81"
 description = "Auto-generated Python client for the QTSurfer API."
 readme = "README.md"
 license = "Apache-2.0"
@@ -56,7 +56,7 @@ requires = ["hatchling<1.32"]
 build-backend = "hatchling.build"
 
 [tool.qtsurfer]
-openapi_spec_ref = "d5732501bb7db85c37044c7bdefa0bd172c7b1d7"
+openapi_spec_ref = "bfe67d53fdfcccf88048cc1e19f86d42f81f0197"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/qtsurfer"]

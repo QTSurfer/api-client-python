@@ -14,6 +14,7 @@ from ..models.strategy_state_validation import StrategyStateValidation
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
+    from ..models.declared_property import DeclaredProperty
     from ..models.notice import Notice
     from ..models.strategy_links import StrategyLinks
 
@@ -67,6 +68,15 @@ class StrategyState:
                 `getMarketDataSource()`, and for anything registered before this field existed;
                 re-registering the source fills it in.
                  Example: ['Ticker'].
+            declared_properties (list[DeclaredProperty] | Unset): The property names a sweep or an execute param map accepts
+                for this strategy: the list
+                `POST /strategy` answered with when it was registered, read off the latest compilation.
+                Best-effort, not exhaustive: see `DeclaredProperty`.
+
+                **Absent is not "declares nothing".** Every strategy carries the engine's base properties
+                (`amnt`, `enabled`, ...), so the list is never empty; absent means nothing was recorded for
+                that compilation (one made before the list was kept), and registering the same source again
+                gives the same `strategyId` and a compilation that has it. `GET /strategies` does not carry it.
             validated_at (datetime.datetime | Unset): When the verdict was recorded. Absent until there is one.
             detail (str | Unset): Why validation failed, or why a queued check has not reported. Present on `failed`, and
                 alongside `validationStalled`.
@@ -97,6 +107,7 @@ class StrategyState:
     language: StrategyLanguage | Unset = UNSET
     compiled_at: datetime.datetime | Unset = UNSET
     required_sources: list[StrategyStateRequiredSourcesItem] | Unset = UNSET
+    declared_properties: list[DeclaredProperty] | Unset = UNSET
     validated_at: datetime.datetime | Unset = UNSET
     detail: str | Unset = UNSET
     notices: list[Notice] | Unset = UNSET
@@ -127,6 +138,13 @@ class StrategyState:
             for required_sources_item_data in self.required_sources:
                 required_sources_item = required_sources_item_data.value
                 required_sources.append(required_sources_item)
+
+        declared_properties: list[dict[str, Any]] | Unset = UNSET
+        if not isinstance(self.declared_properties, Unset):
+            declared_properties = []
+            for declared_properties_item_data in self.declared_properties:
+                declared_properties_item = declared_properties_item_data.to_dict()
+                declared_properties.append(declared_properties_item)
 
         validated_at: str | Unset = UNSET
         if not isinstance(self.validated_at, Unset):
@@ -167,6 +185,8 @@ class StrategyState:
             field_dict["compiledAt"] = compiled_at
         if required_sources is not UNSET:
             field_dict["requiredSources"] = required_sources
+        if declared_properties is not UNSET:
+            field_dict["declaredProperties"] = declared_properties
         if validated_at is not UNSET:
             field_dict["validatedAt"] = validated_at
         if detail is not UNSET:
@@ -186,6 +206,7 @@ class StrategyState:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.declared_property import DeclaredProperty
         from ..models.notice import Notice
         from ..models.strategy_links import StrategyLinks
 
@@ -218,6 +239,15 @@ class StrategyState:
                 required_sources_item = StrategyStateRequiredSourcesItem(required_sources_item_data)
 
                 required_sources.append(required_sources_item)
+
+        _declared_properties = d.pop("declaredProperties", UNSET)
+        declared_properties: list[DeclaredProperty] | Unset = UNSET
+        if _declared_properties is not UNSET:
+            declared_properties = []
+            for declared_properties_item_data in _declared_properties:
+                declared_properties_item = DeclaredProperty.from_dict(declared_properties_item_data)
+
+                declared_properties.append(declared_properties_item)
 
         _validated_at = d.pop("validatedAt", UNSET)
         validated_at: datetime.datetime | Unset
@@ -257,6 +287,7 @@ class StrategyState:
             language=language,
             compiled_at=compiled_at,
             required_sources=required_sources,
+            declared_properties=declared_properties,
             validated_at=validated_at,
             detail=detail,
             notices=notices,

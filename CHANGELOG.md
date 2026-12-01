@@ -6,6 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.128.81] — 2026-12-01
+
+### Added
+
+- List a live run's deliveries, instrument history, and closed paper trades with typed pages.
+- Read a run conditionally using `If-None-Match`. Its detailed response exposes the current
+  `ETag` and distinguishes an unchanged run (`304`) from a returned snapshot (`200`).
+- Filter recorded signals by instrument ID and kind, or read them newest first.
+- Read attachment notice data and transition history, strategy parameter types and built-in flags,
+  and the account's collection limit.
+
+### Changed
+
+- Regenerate against OpenAPI `0.128.81`. Signal pages can omit their retained-since bound when
+  nothing is retained, and filtered pages can be short while still offering a next link.
+
 ## [0.128.70] — 2026-11-25
 
 ### Added ✨

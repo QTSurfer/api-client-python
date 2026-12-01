@@ -8,7 +8,9 @@ a transient command to a running strategy over REST. ``get_live_run`` reads a
 specific run, while ``rotate_live_stream`` and ``revoke_live_stream`` manage a
 stream URL issued when starting a run with ``stream=True``.
 ``attach_live_source`` and ``detach_live_source`` change a run's market-data sources without
-stopping it.
+stopping it. The run lists expose received deliveries, current or past instruments, and closed
+paper trades. For conditional reads, pass an ETag as ``if_none_match`` to
+``get_live_run.sync_detailed`` and inspect the response status and headers.
 """
 
 from qtsurfer.api.client._generated.api.live_execution import (
@@ -20,6 +22,9 @@ from qtsurfer.api.client._generated.api.live_execution import (
     get_live_run_paper_equity,
     get_live_run_signals,
     list_live,
+    list_live_run_deliveries,
+    list_live_run_instruments,
+    list_live_run_trades,
     list_public_live,
     mint_live_connection_token,
     revoke_live_stream,
@@ -40,6 +45,9 @@ __all__ = [
     "get_live_run_paper_equity",
     "get_live_run_signals",
     "list_live",
+    "list_live_run_trades",
+    "list_live_run_instruments",
+    "list_live_run_deliveries",
     "list_public_live",
     "mint_live_connection_token",
     "revoke_live_stream",

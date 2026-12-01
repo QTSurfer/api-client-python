@@ -102,12 +102,19 @@ def sync_detailed(
 
     `source` names the instrument: a pair of a centralized exchange, or one pool. How the run reads it
     (`ticker` or
-    `kline`, and its warm-up) is said for each run that a subscription feeds. `ref` is a string of
-    yours, up to 64 characters:
-    sending the same `ref` to the same channel answers the notice it already made instead of making
-    another one, so
-    a retried request or a repeated alert is safe, and it does not count against the rate of the
-    channel.
+    `kline`, and its warm-up) is said for each run that a subscription feeds. For a pool of a `solana`
+    token, `instruments`
+    holds the token's mint, not the address of a pool. `ref` is a string of yours, up to 64 characters,
+    that names the alert,
+    not the instrument (the instrument is `source`'s): sending the same `ref` to the same channel while
+    the notice it made
+    is still worth acting on, before its `expiresAtMs`, answers that notice instead of making another
+    one, so a retried
+    request or a repeated alert is safe, and it does not count against the rate of the channel. Once
+    that notice has
+    expired the same `ref` makes a new notice, which counts against the rate like any other: an alert
+    about the same
+    instrument a while later is not swallowed.
     `expiresIn` is how long the notice is worth acting on: a delivery not made by then is `EXPIRED`.
 
     The `202` is the acceptance: `deliveries` is how many runs it goes to. What each delivery did is
@@ -155,12 +162,19 @@ def sync(
 
     `source` names the instrument: a pair of a centralized exchange, or one pool. How the run reads it
     (`ticker` or
-    `kline`, and its warm-up) is said for each run that a subscription feeds. `ref` is a string of
-    yours, up to 64 characters:
-    sending the same `ref` to the same channel answers the notice it already made instead of making
-    another one, so
-    a retried request or a repeated alert is safe, and it does not count against the rate of the
-    channel.
+    `kline`, and its warm-up) is said for each run that a subscription feeds. For a pool of a `solana`
+    token, `instruments`
+    holds the token's mint, not the address of a pool. `ref` is a string of yours, up to 64 characters,
+    that names the alert,
+    not the instrument (the instrument is `source`'s): sending the same `ref` to the same channel while
+    the notice it made
+    is still worth acting on, before its `expiresAtMs`, answers that notice instead of making another
+    one, so a retried
+    request or a repeated alert is safe, and it does not count against the rate of the channel. Once
+    that notice has
+    expired the same `ref` makes a new notice, which counts against the rate like any other: an alert
+    about the same
+    instrument a while later is not swallowed.
     `expiresIn` is how long the notice is worth acting on: a delivery not made by then is `EXPIRED`.
 
     The `202` is the acceptance: `deliveries` is how many runs it goes to. What each delivery did is
@@ -203,12 +217,19 @@ async def asyncio_detailed(
 
     `source` names the instrument: a pair of a centralized exchange, or one pool. How the run reads it
     (`ticker` or
-    `kline`, and its warm-up) is said for each run that a subscription feeds. `ref` is a string of
-    yours, up to 64 characters:
-    sending the same `ref` to the same channel answers the notice it already made instead of making
-    another one, so
-    a retried request or a repeated alert is safe, and it does not count against the rate of the
-    channel.
+    `kline`, and its warm-up) is said for each run that a subscription feeds. For a pool of a `solana`
+    token, `instruments`
+    holds the token's mint, not the address of a pool. `ref` is a string of yours, up to 64 characters,
+    that names the alert,
+    not the instrument (the instrument is `source`'s): sending the same `ref` to the same channel while
+    the notice it made
+    is still worth acting on, before its `expiresAtMs`, answers that notice instead of making another
+    one, so a retried
+    request or a repeated alert is safe, and it does not count against the rate of the channel. Once
+    that notice has
+    expired the same `ref` makes a new notice, which counts against the rate like any other: an alert
+    about the same
+    instrument a while later is not swallowed.
     `expiresIn` is how long the notice is worth acting on: a delivery not made by then is `EXPIRED`.
 
     The `202` is the acceptance: `deliveries` is how many runs it goes to. What each delivery did is
@@ -254,12 +275,19 @@ async def asyncio(
 
     `source` names the instrument: a pair of a centralized exchange, or one pool. How the run reads it
     (`ticker` or
-    `kline`, and its warm-up) is said for each run that a subscription feeds. `ref` is a string of
-    yours, up to 64 characters:
-    sending the same `ref` to the same channel answers the notice it already made instead of making
-    another one, so
-    a retried request or a repeated alert is safe, and it does not count against the rate of the
-    channel.
+    `kline`, and its warm-up) is said for each run that a subscription feeds. For a pool of a `solana`
+    token, `instruments`
+    holds the token's mint, not the address of a pool. `ref` is a string of yours, up to 64 characters,
+    that names the alert,
+    not the instrument (the instrument is `source`'s): sending the same `ref` to the same channel while
+    the notice it made
+    is still worth acting on, before its `expiresAtMs`, answers that notice instead of making another
+    one, so a retried
+    request or a repeated alert is safe, and it does not count against the rate of the channel. Once
+    that notice has
+    expired the same `ref` makes a new notice, which counts against the rate like any other: an alert
+    about the same
+    instrument a while later is not swallowed.
     `expiresIn` is how long the notice is worth acting on: a delivery not made by then is `EXPIRED`.
 
     The `202` is the acceptance: `deliveries` is how many runs it goes to. What each delivery did is

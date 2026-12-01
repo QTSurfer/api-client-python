@@ -1,5 +1,5 @@
 from http import HTTPStatus
-from typing import Any
+from typing import Any, cast
 from urllib.parse import quote
 
 import httpx
@@ -9,12 +9,17 @@ from ...client import AuthenticatedClient, Client
 from ...models.insufficient_scope_error import InsufficientScopeError
 from ...models.live_run_detail import LiveRunDetail
 from ...models.response_error import ResponseError
-from ...types import Response
+from ...types import UNSET, Response, Unset
 
 
 def _get_kwargs(
     run_id: str,
+    *,
+    if_none_match: str | Unset = UNSET,
 ) -> dict[str, Any]:
+    headers: dict[str, Any] = {}
+    if not isinstance(if_none_match, Unset):
+        headers["If-None-Match"] = if_none_match
 
     _kwargs: dict[str, Any] = {
         "method": "get",
@@ -23,16 +28,21 @@ def _get_kwargs(
         ),
     }
 
+    _kwargs["headers"] = headers
     return _kwargs
 
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> InsufficientScopeError | LiveRunDetail | ResponseError | None:
+) -> Any | InsufficientScopeError | LiveRunDetail | ResponseError | None:
     if response.status_code == 200:
         response_200 = LiveRunDetail.from_dict(response.json())
 
         return response_200
+
+    if response.status_code == 304:
+        response_304 = cast(Any, None)
+        return response_304
 
     if response.status_code == 403:
         response_403 = InsufficientScopeError.from_dict(response.json())
@@ -52,7 +62,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[InsufficientScopeError | LiveRunDetail | ResponseError]:
+) -> Response[Any | InsufficientScopeError | LiveRunDetail | ResponseError]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -65,7 +75,8 @@ def sync_detailed(
     run_id: str,
     *,
     client: AuthenticatedClient,
-) -> Response[InsufficientScopeError | LiveRunDetail | ResponseError]:
+    if_none_match: str | Unset = UNSET,
+) -> Response[Any | InsufficientScopeError | LiveRunDetail | ResponseError]:
     """Read one of your runs by its id
 
      Owner only, addressed by `runId` directly rather than through its strategy: the run's own
@@ -80,19 +91,25 @@ def sync_detailed(
     the run and does not move `updatedAtMs`. A run that is public is reachable by others through
     `GET /live/public`, never through this route.
 
+    **Polling it costs nothing when nothing changed.** The answer carries an `ETag`. Send it back
+    in `If-None-Match` and the answer is `304` with no body for as long as the run reads the
+    same; any change to what this route answers gives a new tag.
+
     Args:
         run_id (str):
+        if_none_match (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[InsufficientScopeError | LiveRunDetail | ResponseError]
+        Response[Any | InsufficientScopeError | LiveRunDetail | ResponseError]
     """
 
     kwargs = _get_kwargs(
         run_id=run_id,
+        if_none_match=if_none_match,
     )
 
     response = client.get_httpx_client().request(
@@ -106,7 +123,8 @@ def sync(
     run_id: str,
     *,
     client: AuthenticatedClient,
-) -> InsufficientScopeError | LiveRunDetail | ResponseError | None:
+    if_none_match: str | Unset = UNSET,
+) -> Any | InsufficientScopeError | LiveRunDetail | ResponseError | None:
     """Read one of your runs by its id
 
      Owner only, addressed by `runId` directly rather than through its strategy: the run's own
@@ -121,20 +139,26 @@ def sync(
     the run and does not move `updatedAtMs`. A run that is public is reachable by others through
     `GET /live/public`, never through this route.
 
+    **Polling it costs nothing when nothing changed.** The answer carries an `ETag`. Send it back
+    in `If-None-Match` and the answer is `304` with no body for as long as the run reads the
+    same; any change to what this route answers gives a new tag.
+
     Args:
         run_id (str):
+        if_none_match (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        InsufficientScopeError | LiveRunDetail | ResponseError
+        Any | InsufficientScopeError | LiveRunDetail | ResponseError
     """
 
     return sync_detailed(
         run_id=run_id,
         client=client,
+        if_none_match=if_none_match,
     ).parsed
 
 
@@ -142,7 +166,8 @@ async def asyncio_detailed(
     run_id: str,
     *,
     client: AuthenticatedClient,
-) -> Response[InsufficientScopeError | LiveRunDetail | ResponseError]:
+    if_none_match: str | Unset = UNSET,
+) -> Response[Any | InsufficientScopeError | LiveRunDetail | ResponseError]:
     """Read one of your runs by its id
 
      Owner only, addressed by `runId` directly rather than through its strategy: the run's own
@@ -157,19 +182,25 @@ async def asyncio_detailed(
     the run and does not move `updatedAtMs`. A run that is public is reachable by others through
     `GET /live/public`, never through this route.
 
+    **Polling it costs nothing when nothing changed.** The answer carries an `ETag`. Send it back
+    in `If-None-Match` and the answer is `304` with no body for as long as the run reads the
+    same; any change to what this route answers gives a new tag.
+
     Args:
         run_id (str):
+        if_none_match (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[InsufficientScopeError | LiveRunDetail | ResponseError]
+        Response[Any | InsufficientScopeError | LiveRunDetail | ResponseError]
     """
 
     kwargs = _get_kwargs(
         run_id=run_id,
+        if_none_match=if_none_match,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)
@@ -181,7 +212,8 @@ async def asyncio(
     run_id: str,
     *,
     client: AuthenticatedClient,
-) -> InsufficientScopeError | LiveRunDetail | ResponseError | None:
+    if_none_match: str | Unset = UNSET,
+) -> Any | InsufficientScopeError | LiveRunDetail | ResponseError | None:
     """Read one of your runs by its id
 
      Owner only, addressed by `runId` directly rather than through its strategy: the run's own
@@ -196,20 +228,26 @@ async def asyncio(
     the run and does not move `updatedAtMs`. A run that is public is reachable by others through
     `GET /live/public`, never through this route.
 
+    **Polling it costs nothing when nothing changed.** The answer carries an `ETag`. Send it back
+    in `If-None-Match` and the answer is `304` with no body for as long as the run reads the
+    same; any change to what this route answers gives a new tag.
+
     Args:
         run_id (str):
+        if_none_match (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        InsufficientScopeError | LiveRunDetail | ResponseError
+        Any | InsufficientScopeError | LiveRunDetail | ResponseError
     """
 
     return (
         await asyncio_detailed(
             run_id=run_id,
             client=client,
+            if_none_match=if_none_match,
         )
     ).parsed

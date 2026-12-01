@@ -12,6 +12,7 @@ from ..models.live_run_summary_visibility import LiveRunSummaryVisibility
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
+    from ..models.live_run_summary_names import LiveRunSummaryNames
     from ..models.live_source import LiveSource
 
 
@@ -64,6 +65,9 @@ class LiveRunSummary:
                 live-run limit) until then; one that cannot run, and will not by waiting, because its strategy cannot
                 consume its source type or because the pool of a `dex` run is not a pool or has no room to be followed,
                 is stopped by the platform itself (`desired: STOPPED`), so it holds no place.
+            names (LiveRunSummaryNames | Unset): The `name` that a signal-channel notice gave each instrument the run reads
+                now, by instrument (for a pool, its address). Absent when none did. Example:
+                {'6dj3sdaTj7gzgXWapj7WTtbBizzxfT4C5npTBvqppump': 'Example token'}.
     """
 
     strategy_id: str
@@ -78,6 +82,7 @@ class LiveRunSummary:
     name: str | Unset = UNSET
     description: str | Unset = UNSET
     reason: str | Unset = UNSET
+    names: LiveRunSummaryNames | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -108,6 +113,10 @@ class LiveRunSummary:
 
         reason = self.reason
 
+        names: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.names, Unset):
+            names = self.names.to_dict()
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -129,11 +138,14 @@ class LiveRunSummary:
             field_dict["description"] = description
         if reason is not UNSET:
             field_dict["reason"] = reason
+        if names is not UNSET:
+            field_dict["names"] = names
 
         return field_dict
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.live_run_summary_names import LiveRunSummaryNames
         from ..models.live_source import LiveSource
 
         d = dict(src_dict)
@@ -166,6 +178,13 @@ class LiveRunSummary:
 
         reason = d.pop("reason", UNSET)
 
+        _names = d.pop("names", UNSET)
+        names: LiveRunSummaryNames | Unset
+        if isinstance(_names, Unset):
+            names = UNSET
+        else:
+            names = LiveRunSummaryNames.from_dict(_names)
+
         live_run_summary = cls(
             strategy_id=strategy_id,
             run_id=run_id,
@@ -179,6 +198,7 @@ class LiveRunSummary:
             name=name,
             description=description,
             reason=reason,
+            names=names,
         )
 
         live_run_summary.additional_properties = d

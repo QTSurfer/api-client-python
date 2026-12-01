@@ -193,6 +193,9 @@ Each generated endpoint module exposes four entrypoints:
 | `api.live_execution` | `rotate_live_stream` | `POST /live/{runId}/stream` — rotate a leaked stream URL |
 | `api.live_execution` | `revoke_live_stream` | `DELETE /live/{runId}/stream` — permanently revoke a stream URL |
 | `api.live_execution` | `get_live_run_signals` | `GET /live/{runId}/signals` |
+| `api.live_execution` | `list_live_run_deliveries` | `GET /live/{runId}/deliveries` |
+| `api.live_execution` | `list_live_run_instruments` | `GET /live/{runId}/instruments` |
+| `api.live_execution` | `list_live_run_trades` | `GET /live/{runId}/trades` |
 | `api.live_execution` | `get_live_run_paper` | `GET /live/{runId}/paper` — read simulated account snapshots |
 | `api.live_execution` | `get_live_run_paper_equity` | `GET /live/{runId}/paper/equity` — page simulated equity history |
 | `api.live_execution` | `mint_live_connection_token` | `POST /live/token` |
@@ -279,6 +282,16 @@ latest state, `get_live_run` to read a specific run (including its monotonic `up
 recorded signals regardless of WebSocket relay: a `410` response means the supplied cursor has
 expired, so restart from its `availableSinceMs` value. `mint_live_connection_token` creates a
 short-lived WebSocket connection token for a run.
+
+Use `get_live_run.sync_detailed` to read the response's `ETag` header and pass it back as
+`if_none_match`. A `304` has no body. `list_live_run_deliveries`, `list_live_run_instruments`,
+and `list_live_run_trades` page through a run's received deliveries, instrument history, and
+closed paper trades. Follow the next link even when a filtered page is short.
+
+Signal reads support `instrument_id` and `kind` as comma-separated filters and
+`GetLiveRunSignalsOrder.DESC` for newest-first results. A running run may briefly hold an empty
+ascending read while waiting for a signal. Pause between empty reads; an empty page may omit
+`available_since_ms`.
 
 A strategy that has already passed its sandbox trial starts subsequent runs directly in `LIVE`.
 Set `StartLiveRequest.sandbox=True` to repeat the sandbox trial, for example while debugging its

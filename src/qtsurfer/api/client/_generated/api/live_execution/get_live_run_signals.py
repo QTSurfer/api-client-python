@@ -6,6 +6,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
+from ...models.get_live_run_signals_order import GetLiveRunSignalsOrder
 from ...models.insufficient_scope_error import InsufficientScopeError
 from ...models.live_signal_page import LiveSignalPage
 from ...models.response_error import ResponseError
@@ -18,6 +19,9 @@ def _get_kwargs(
     since_ms: int | Unset = UNSET,
     instrument: str | Unset = UNSET,
     type_: str | Unset = UNSET,
+    instrument_id: str | Unset = UNSET,
+    kind: str | Unset = UNSET,
+    order: GetLiveRunSignalsOrder | Unset = GetLiveRunSignalsOrder.ASC,
     cursor: str | Unset = UNSET,
     limit: int | Unset = 20,
 ) -> dict[str, Any]:
@@ -29,6 +33,16 @@ def _get_kwargs(
     params["instrument"] = instrument
 
     params["type"] = type_
+
+    params["instrumentId"] = instrument_id
+
+    params["kind"] = kind
+
+    json_order: str | Unset = UNSET
+    if not isinstance(order, Unset):
+        json_order = order.value
+
+    params["order"] = json_order
 
     params["cursor"] = cursor
 
@@ -99,6 +113,9 @@ def sync_detailed(
     since_ms: int | Unset = UNSET,
     instrument: str | Unset = UNSET,
     type_: str | Unset = UNSET,
+    instrument_id: str | Unset = UNSET,
+    kind: str | Unset = UNSET,
+    order: GetLiveRunSignalsOrder | Unset = GetLiveRunSignalsOrder.ASC,
     cursor: str | Unset = UNSET,
     limit: int | Unset = 20,
 ) -> Response[InsufficientScopeError | LiveSignalPage | ResponseError]:
@@ -115,10 +132,28 @@ def sync_detailed(
 
     **The available window moves.** Signals are kept for a limited span, and the oldest are
     continuously discarded as new ones arrive, so how far back you can read is not a fixed
-    number of hours: on a busy run it can be a good deal shorter. Every response carries
-    `availableSinceMs`, the oldest moment that can still be answered for. Asking for a
-    `sinceMs` older than that is not an error — you get everything from `availableSinceMs`
-    onwards, and that field tells you it happened.
+    number of hours: on a busy run it can be a good deal shorter. A response carries
+    `availableSinceMs`, the oldest moment that can still be answered for, as soon as anything is
+    retained (it is absent before that). Asking for a `sinceMs` older than that is not an error
+    — you get everything from `availableSinceMs` onwards, and that field tells you it happened.
+
+    **A read answers with what is there.** It does not wait until `limit` signals exist, so a
+    page can be short, and `_links.next` is present whenever there may be more.
+    When the run is running and has nothing to show yet, the answer may be held for a moment so
+    that a signal arriving right then is not missed: it comes back as soon as one does, or empty
+    if none arrived. That hold is the server's and a request cannot lengthen it. A run that is
+    not running (stopped, failed, waiting for a source, still starting) is answered at once.
+    An empty answer is not a reason to ask again immediately: keep a pause of your own between
+    reads when you follow a run.
+
+    **Newest first.** `order=desc` returns the newest signals first, and its `_links.next` goes
+    back in time: the next page holds the signals before the oldest of this one. It answers with
+    what is there, without holding. `sinceMs` is then how far back to go.
+
+    **Filters checked signal by signal.** `instrumentId` (the `instrument.id` a signal carries,
+    a pool's address) and `kind` are checked on each signal. When few of the signals read match,
+    a page can come back short, or empty, and still carry `_links.next`: follow it to keep
+    reading from where it stopped.
 
     **A cursor can expire, and on a busy run it expires quickly.** If the position a cursor
     points at has since been discarded, the next page answers `410` rather than silently
@@ -134,6 +169,9 @@ def sync_detailed(
         since_ms (int | Unset):
         instrument (str | Unset):
         type_ (str | Unset):
+        instrument_id (str | Unset):
+        kind (str | Unset):
+        order (GetLiveRunSignalsOrder | Unset):  Default: GetLiveRunSignalsOrder.ASC.
         cursor (str | Unset):
         limit (int | Unset):  Default: 20.
 
@@ -150,6 +188,9 @@ def sync_detailed(
         since_ms=since_ms,
         instrument=instrument,
         type_=type_,
+        instrument_id=instrument_id,
+        kind=kind,
+        order=order,
         cursor=cursor,
         limit=limit,
     )
@@ -168,6 +209,9 @@ def sync(
     since_ms: int | Unset = UNSET,
     instrument: str | Unset = UNSET,
     type_: str | Unset = UNSET,
+    instrument_id: str | Unset = UNSET,
+    kind: str | Unset = UNSET,
+    order: GetLiveRunSignalsOrder | Unset = GetLiveRunSignalsOrder.ASC,
     cursor: str | Unset = UNSET,
     limit: int | Unset = 20,
 ) -> InsufficientScopeError | LiveSignalPage | ResponseError | None:
@@ -184,10 +228,28 @@ def sync(
 
     **The available window moves.** Signals are kept for a limited span, and the oldest are
     continuously discarded as new ones arrive, so how far back you can read is not a fixed
-    number of hours: on a busy run it can be a good deal shorter. Every response carries
-    `availableSinceMs`, the oldest moment that can still be answered for. Asking for a
-    `sinceMs` older than that is not an error — you get everything from `availableSinceMs`
-    onwards, and that field tells you it happened.
+    number of hours: on a busy run it can be a good deal shorter. A response carries
+    `availableSinceMs`, the oldest moment that can still be answered for, as soon as anything is
+    retained (it is absent before that). Asking for a `sinceMs` older than that is not an error
+    — you get everything from `availableSinceMs` onwards, and that field tells you it happened.
+
+    **A read answers with what is there.** It does not wait until `limit` signals exist, so a
+    page can be short, and `_links.next` is present whenever there may be more.
+    When the run is running and has nothing to show yet, the answer may be held for a moment so
+    that a signal arriving right then is not missed: it comes back as soon as one does, or empty
+    if none arrived. That hold is the server's and a request cannot lengthen it. A run that is
+    not running (stopped, failed, waiting for a source, still starting) is answered at once.
+    An empty answer is not a reason to ask again immediately: keep a pause of your own between
+    reads when you follow a run.
+
+    **Newest first.** `order=desc` returns the newest signals first, and its `_links.next` goes
+    back in time: the next page holds the signals before the oldest of this one. It answers with
+    what is there, without holding. `sinceMs` is then how far back to go.
+
+    **Filters checked signal by signal.** `instrumentId` (the `instrument.id` a signal carries,
+    a pool's address) and `kind` are checked on each signal. When few of the signals read match,
+    a page can come back short, or empty, and still carry `_links.next`: follow it to keep
+    reading from where it stopped.
 
     **A cursor can expire, and on a busy run it expires quickly.** If the position a cursor
     points at has since been discarded, the next page answers `410` rather than silently
@@ -203,6 +265,9 @@ def sync(
         since_ms (int | Unset):
         instrument (str | Unset):
         type_ (str | Unset):
+        instrument_id (str | Unset):
+        kind (str | Unset):
+        order (GetLiveRunSignalsOrder | Unset):  Default: GetLiveRunSignalsOrder.ASC.
         cursor (str | Unset):
         limit (int | Unset):  Default: 20.
 
@@ -220,6 +285,9 @@ def sync(
         since_ms=since_ms,
         instrument=instrument,
         type_=type_,
+        instrument_id=instrument_id,
+        kind=kind,
+        order=order,
         cursor=cursor,
         limit=limit,
     ).parsed
@@ -232,6 +300,9 @@ async def asyncio_detailed(
     since_ms: int | Unset = UNSET,
     instrument: str | Unset = UNSET,
     type_: str | Unset = UNSET,
+    instrument_id: str | Unset = UNSET,
+    kind: str | Unset = UNSET,
+    order: GetLiveRunSignalsOrder | Unset = GetLiveRunSignalsOrder.ASC,
     cursor: str | Unset = UNSET,
     limit: int | Unset = 20,
 ) -> Response[InsufficientScopeError | LiveSignalPage | ResponseError]:
@@ -248,10 +319,28 @@ async def asyncio_detailed(
 
     **The available window moves.** Signals are kept for a limited span, and the oldest are
     continuously discarded as new ones arrive, so how far back you can read is not a fixed
-    number of hours: on a busy run it can be a good deal shorter. Every response carries
-    `availableSinceMs`, the oldest moment that can still be answered for. Asking for a
-    `sinceMs` older than that is not an error — you get everything from `availableSinceMs`
-    onwards, and that field tells you it happened.
+    number of hours: on a busy run it can be a good deal shorter. A response carries
+    `availableSinceMs`, the oldest moment that can still be answered for, as soon as anything is
+    retained (it is absent before that). Asking for a `sinceMs` older than that is not an error
+    — you get everything from `availableSinceMs` onwards, and that field tells you it happened.
+
+    **A read answers with what is there.** It does not wait until `limit` signals exist, so a
+    page can be short, and `_links.next` is present whenever there may be more.
+    When the run is running and has nothing to show yet, the answer may be held for a moment so
+    that a signal arriving right then is not missed: it comes back as soon as one does, or empty
+    if none arrived. That hold is the server's and a request cannot lengthen it. A run that is
+    not running (stopped, failed, waiting for a source, still starting) is answered at once.
+    An empty answer is not a reason to ask again immediately: keep a pause of your own between
+    reads when you follow a run.
+
+    **Newest first.** `order=desc` returns the newest signals first, and its `_links.next` goes
+    back in time: the next page holds the signals before the oldest of this one. It answers with
+    what is there, without holding. `sinceMs` is then how far back to go.
+
+    **Filters checked signal by signal.** `instrumentId` (the `instrument.id` a signal carries,
+    a pool's address) and `kind` are checked on each signal. When few of the signals read match,
+    a page can come back short, or empty, and still carry `_links.next`: follow it to keep
+    reading from where it stopped.
 
     **A cursor can expire, and on a busy run it expires quickly.** If the position a cursor
     points at has since been discarded, the next page answers `410` rather than silently
@@ -267,6 +356,9 @@ async def asyncio_detailed(
         since_ms (int | Unset):
         instrument (str | Unset):
         type_ (str | Unset):
+        instrument_id (str | Unset):
+        kind (str | Unset):
+        order (GetLiveRunSignalsOrder | Unset):  Default: GetLiveRunSignalsOrder.ASC.
         cursor (str | Unset):
         limit (int | Unset):  Default: 20.
 
@@ -283,6 +375,9 @@ async def asyncio_detailed(
         since_ms=since_ms,
         instrument=instrument,
         type_=type_,
+        instrument_id=instrument_id,
+        kind=kind,
+        order=order,
         cursor=cursor,
         limit=limit,
     )
@@ -299,6 +394,9 @@ async def asyncio(
     since_ms: int | Unset = UNSET,
     instrument: str | Unset = UNSET,
     type_: str | Unset = UNSET,
+    instrument_id: str | Unset = UNSET,
+    kind: str | Unset = UNSET,
+    order: GetLiveRunSignalsOrder | Unset = GetLiveRunSignalsOrder.ASC,
     cursor: str | Unset = UNSET,
     limit: int | Unset = 20,
 ) -> InsufficientScopeError | LiveSignalPage | ResponseError | None:
@@ -315,10 +413,28 @@ async def asyncio(
 
     **The available window moves.** Signals are kept for a limited span, and the oldest are
     continuously discarded as new ones arrive, so how far back you can read is not a fixed
-    number of hours: on a busy run it can be a good deal shorter. Every response carries
-    `availableSinceMs`, the oldest moment that can still be answered for. Asking for a
-    `sinceMs` older than that is not an error — you get everything from `availableSinceMs`
-    onwards, and that field tells you it happened.
+    number of hours: on a busy run it can be a good deal shorter. A response carries
+    `availableSinceMs`, the oldest moment that can still be answered for, as soon as anything is
+    retained (it is absent before that). Asking for a `sinceMs` older than that is not an error
+    — you get everything from `availableSinceMs` onwards, and that field tells you it happened.
+
+    **A read answers with what is there.** It does not wait until `limit` signals exist, so a
+    page can be short, and `_links.next` is present whenever there may be more.
+    When the run is running and has nothing to show yet, the answer may be held for a moment so
+    that a signal arriving right then is not missed: it comes back as soon as one does, or empty
+    if none arrived. That hold is the server's and a request cannot lengthen it. A run that is
+    not running (stopped, failed, waiting for a source, still starting) is answered at once.
+    An empty answer is not a reason to ask again immediately: keep a pause of your own between
+    reads when you follow a run.
+
+    **Newest first.** `order=desc` returns the newest signals first, and its `_links.next` goes
+    back in time: the next page holds the signals before the oldest of this one. It answers with
+    what is there, without holding. `sinceMs` is then how far back to go.
+
+    **Filters checked signal by signal.** `instrumentId` (the `instrument.id` a signal carries,
+    a pool's address) and `kind` are checked on each signal. When few of the signals read match,
+    a page can come back short, or empty, and still carry `_links.next`: follow it to keep
+    reading from where it stopped.
 
     **A cursor can expire, and on a busy run it expires quickly.** If the position a cursor
     points at has since been discarded, the next page answers `410` rather than silently
@@ -334,6 +450,9 @@ async def asyncio(
         since_ms (int | Unset):
         instrument (str | Unset):
         type_ (str | Unset):
+        instrument_id (str | Unset):
+        kind (str | Unset):
+        order (GetLiveRunSignalsOrder | Unset):  Default: GetLiveRunSignalsOrder.ASC.
         cursor (str | Unset):
         limit (int | Unset):  Default: 20.
 
@@ -352,6 +471,9 @@ async def asyncio(
             since_ms=since_ms,
             instrument=instrument,
             type_=type_,
+            instrument_id=instrument_id,
+            kind=kind,
+            order=order,
             cursor=cursor,
             limit=limit,
         )
