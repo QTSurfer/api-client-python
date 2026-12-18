@@ -95,7 +95,8 @@ def sync_detailed(
     retained were
     produced (`firstSignalAtMs`, `lastSignalAtMs`; absent when none are) and, for a paper run, what was
     closed in it
-    (`paper`). The run's owner only.
+    (`paper`). On a run that records signals, `attachment` also says how its recording ended. The run's
+    owner only.
 
     Args:
         run_id (str):
@@ -140,7 +141,8 @@ def sync(
     retained were
     produced (`firstSignalAtMs`, `lastSignalAtMs`; absent when none are) and, for a paper run, what was
     closed in it
-    (`paper`). The run's owner only.
+    (`paper`). On a run that records signals, `attachment` also says how its recording ended. The run's
+    owner only.
 
     Args:
         run_id (str):
@@ -180,7 +182,8 @@ async def asyncio_detailed(
     retained were
     produced (`firstSignalAtMs`, `lastSignalAtMs`; absent when none are) and, for a paper run, what was
     closed in it
-    (`paper`). The run's owner only.
+    (`paper`). On a run that records signals, `attachment` also says how its recording ended. The run's
+    owner only.
 
     Args:
         run_id (str):
@@ -223,7 +226,8 @@ async def asyncio(
     retained were
     produced (`firstSignalAtMs`, `lastSignalAtMs`; absent when none are) and, for a paper run, what was
     closed in it
-    (`paper`). The run's owner only.
+    (`paper`). On a run that records signals, `attachment` also says how its recording ended. The run's
+    owner only.
 
     Args:
         run_id (str):

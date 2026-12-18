@@ -12,7 +12,8 @@ T = TypeVar("T", bound="AcceptedJob")
 @_attrs_define
 class AcceptedJob:
     """Response returned by async endpoints (`202 Accepted`). The `jobId` is deterministic for the
-    same input parameters — repeated calls with identical params return the same id.
+    same input parameters — repeated calls with identical params return the same id. The id of
+    a backtest or a sweep also changes when the platform's engine does.
 
         Example:
             {'jobId': '13RBLGQlPnfDjO6wyKSX8i'}

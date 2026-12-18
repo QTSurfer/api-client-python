@@ -57,7 +57,8 @@ def sync_detailed(
     r"""Mint a WebSocket connection token
 
      Mints a short-lived token for the WebSocket connection used to receive a run's signals in
-    real time and to call `live.params` (the WebSocket form of `PUT /live/{runId}/params`) —
+    real time, to be told when a run of yours changes (`run:<runId>`) and to call `live.params`
+    (the WebSocket form of `PUT /live/{runId}/params`) —
     see the \"Live execution\" guide linked from this tag's description for the full protocol.
     Carries no request body.
 
@@ -85,7 +86,8 @@ def sync(
     r"""Mint a WebSocket connection token
 
      Mints a short-lived token for the WebSocket connection used to receive a run's signals in
-    real time and to call `live.params` (the WebSocket form of `PUT /live/{runId}/params`) —
+    real time, to be told when a run of yours changes (`run:<runId>`) and to call `live.params`
+    (the WebSocket form of `PUT /live/{runId}/params`) —
     see the \"Live execution\" guide linked from this tag's description for the full protocol.
     Carries no request body.
 
@@ -109,7 +111,8 @@ async def asyncio_detailed(
     r"""Mint a WebSocket connection token
 
      Mints a short-lived token for the WebSocket connection used to receive a run's signals in
-    real time and to call `live.params` (the WebSocket form of `PUT /live/{runId}/params`) —
+    real time, to be told when a run of yours changes (`run:<runId>`) and to call `live.params`
+    (the WebSocket form of `PUT /live/{runId}/params`) —
     see the \"Live execution\" guide linked from this tag's description for the full protocol.
     Carries no request body.
 
@@ -135,7 +138,8 @@ async def asyncio(
     r"""Mint a WebSocket connection token
 
      Mints a short-lived token for the WebSocket connection used to receive a run's signals in
-    real time and to call `live.params` (the WebSocket form of `PUT /live/{runId}/params`) —
+    real time, to be told when a run of yours changes (`run:<runId>`) and to call `live.params`
+    (the WebSocket form of `PUT /live/{runId}/params`) —
     see the \"Live execution\" guide linked from this tag's description for the full protocol.
     Carries no request body.
 

@@ -189,6 +189,12 @@ def sync_detailed(
     guide, \"How long the
     sandbox lasts\".
 
+    **Recording signals.** Pass `storeSignals: true` on a start with no `sources` and the run records,
+    for each
+    source you attach, the signals it publishes about it, into files you download once the recording is
+    over. See the
+    \"Live execution\" guide, \"Recording the signals of an attachment\".
+
     **A plain WebSocket stream.** Pass `stream: true` to get a secret URL for this run's signals that a
     simple
     client, or a service that passes them on to others, can open as an ordinary WebSocket, from the
@@ -324,6 +330,12 @@ def sync(
     guide, \"How long the
     sandbox lasts\".
 
+    **Recording signals.** Pass `storeSignals: true` on a start with no `sources` and the run records,
+    for each
+    source you attach, the signals it publishes about it, into files you download once the recording is
+    over. See the
+    \"Live execution\" guide, \"Recording the signals of an attachment\".
+
     **A plain WebSocket stream.** Pass `stream: true` to get a secret URL for this run's signals that a
     simple
     client, or a service that passes them on to others, can open as an ordinary WebSocket, from the
@@ -453,6 +465,12 @@ async def asyncio_detailed(
     as `sandboxMinutes`. It can be set only here, when the run is started. See the \"Live execution\"
     guide, \"How long the
     sandbox lasts\".
+
+    **Recording signals.** Pass `storeSignals: true` on a start with no `sources` and the run records,
+    for each
+    source you attach, the signals it publishes about it, into files you download once the recording is
+    over. See the
+    \"Live execution\" guide, \"Recording the signals of an attachment\".
 
     **A plain WebSocket stream.** Pass `stream: true` to get a secret URL for this run's signals that a
     simple
@@ -586,6 +604,12 @@ async def asyncio(
     as `sandboxMinutes`. It can be set only here, when the run is started. See the \"Live execution\"
     guide, \"How long the
     sandbox lasts\".
+
+    **Recording signals.** Pass `storeSignals: true` on a start with no `sources` and the run records,
+    for each
+    source you attach, the signals it publishes about it, into files you download once the recording is
+    over. See the
+    \"Live execution\" guide, \"Recording the signals of an attachment\".
 
     **A plain WebSocket stream.** Pass `stream: true` to get a secret URL for this run's signals that a
     simple

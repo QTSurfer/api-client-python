@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -21,21 +21,32 @@ class ExecuteSweepAccepted:
     Attributes:
         sweep_id (str):  Example: swp_95e47a7f0966ce11.
         request_id (str):
-        total_runs (int):
+        total_runs (int): `gridSize`, or `gridSize` times the number of `offsets` for a sweep submitted with them. On a
+            `walkForward` sweep it stays the size of the grid, and `walkForward.totalRuns` is what the sweep costs.
+        grid_size (int): The parameter vectors the grid expands to, one run each at every offset.
         shards (int):
         seed (int): Effective seed used to expand the sweep.
         queued (bool): False when an identical sweep already exists and was not enqueued again.
         walk_forward (WalkForwardAccepted | Unset): Echo of the accepted walk-forward configuration, present only when
             the submit carried one. `inSamplePct` is the resolved value, so a request that omitted it can see what it got.
+        offset (str | Unset): The `offset` the sweep attaches at, in one spelling (`1h30m` for `90m`, a date-time in
+            UTC). Present only when the submit carried a late attach with `offset`.
+        offsets (list[str] | Unset): The `offsets` the sweep attaches at, sorted by what they resolve to, one spelling
+            each (`1h30m` for `90m`, a date-time in UTC). Present only when the submit carried `offsets`.
+        attach_delay (str | Unset): The `attachDelay` the sweep attaches at, present with `offset` or `offsets`.
     """
 
     sweep_id: str
     request_id: str
     total_runs: int
+    grid_size: int
     shards: int
     seed: int
     queued: bool
     walk_forward: WalkForwardAccepted | Unset = UNSET
+    offset: str | Unset = UNSET
+    offsets: list[str] | Unset = UNSET
+    attach_delay: str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -44,6 +55,8 @@ class ExecuteSweepAccepted:
         request_id = self.request_id
 
         total_runs = self.total_runs
+
+        grid_size = self.grid_size
 
         shards = self.shards
 
@@ -55,6 +68,14 @@ class ExecuteSweepAccepted:
         if not isinstance(self.walk_forward, Unset):
             walk_forward = self.walk_forward.to_dict()
 
+        offset = self.offset
+
+        offsets: list[str] | Unset = UNSET
+        if not isinstance(self.offsets, Unset):
+            offsets = self.offsets
+
+        attach_delay = self.attach_delay
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -62,6 +83,7 @@ class ExecuteSweepAccepted:
                 "sweepId": sweep_id,
                 "requestId": request_id,
                 "totalRuns": total_runs,
+                "gridSize": grid_size,
                 "shards": shards,
                 "seed": seed,
                 "queued": queued,
@@ -69,6 +91,12 @@ class ExecuteSweepAccepted:
         )
         if walk_forward is not UNSET:
             field_dict["walkForward"] = walk_forward
+        if offset is not UNSET:
+            field_dict["offset"] = offset
+        if offsets is not UNSET:
+            field_dict["offsets"] = offsets
+        if attach_delay is not UNSET:
+            field_dict["attachDelay"] = attach_delay
 
         return field_dict
 
@@ -83,6 +111,8 @@ class ExecuteSweepAccepted:
 
         total_runs = d.pop("totalRuns")
 
+        grid_size = d.pop("gridSize")
+
         shards = d.pop("shards")
 
         seed = d.pop("seed")
@@ -96,14 +126,24 @@ class ExecuteSweepAccepted:
         else:
             walk_forward = WalkForwardAccepted.from_dict(_walk_forward)
 
+        offset = d.pop("offset", UNSET)
+
+        offsets = cast(list[str], d.pop("offsets", UNSET))
+
+        attach_delay = d.pop("attachDelay", UNSET)
+
         execute_sweep_accepted = cls(
             sweep_id=sweep_id,
             request_id=request_id,
             total_runs=total_runs,
+            grid_size=grid_size,
             shards=shards,
             seed=seed,
             queued=queued,
             walk_forward=walk_forward,
+            offset=offset,
+            offsets=offsets,
+            attach_delay=attach_delay,
         )
 
         execute_sweep_accepted.additional_properties = d

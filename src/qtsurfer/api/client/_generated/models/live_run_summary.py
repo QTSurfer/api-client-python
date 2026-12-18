@@ -12,6 +12,7 @@ from ..models.live_run_summary_visibility import LiveRunSummaryVisibility
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
+    from ..models.live_run_paper_figure import LiveRunPaperFigure
     from ..models.live_run_summary_names import LiveRunSummaryNames
     from ..models.live_source import LiveSource
 
@@ -57,17 +58,22 @@ class LiveRunSummary:
                 exceeding its resource allowance; the text says which limit) or one of a fixed set of sentences for
                 a `FAILED` run: the strategy cannot consume the source type the run was started with, the run's
                 definition was refused, the pool address of a `dex` run is not a pool of its protocol on its chain,
-                the platform has no room to follow the pool of a `dex` run, the run could not start after several
+                the platform has no room to follow the pool of a `dex` run or has no data of it, the run could not start after
+                several
                 attempts, the strategy failed while processing data, the run lost its data feed, or the generic
                 `The run failed.`. The set may grow:
                 read an unrecognised sentence as a failure and do not parse it. A `FAILED` run usually stays
                 `desired: RUNNING` until you stop it, and counts as active (`409` on a new start, and toward your
                 live-run limit) until then; one that cannot run, and will not by waiting, because its strategy cannot
-                consume its source type or because the pool of a `dex` run is not a pool or has no room to be followed,
-                is stopped by the platform itself (`desired: STOPPED`), so it holds no place.
+                consume its source type or because the pool of a `dex` run is not a pool, has no room to be followed or has no
+                data,
+                is stopped by the platform itself (`desired: STOPPED`), so it holds no place. A `dex` pool the platform
+                will not follow does not normally fail the run: its attachment ends `DETACHED` and the run waits (`WAITING`).
             names (LiveRunSummaryNames | Unset): The `name` that a signal-channel notice gave each instrument the run reads
                 now, by instrument (for a pool, its address). Absent when none did. Example:
                 {'6dj3sdaTj7gzgXWapj7WTtbBizzxfT4C5npTBvqppump': 'Example token'}.
+            paper (LiveRunPaperFigure | Unset): A paper run's figure in `GET /live`, the first of its totals (currencies in
+                order).
     """
 
     strategy_id: str
@@ -83,6 +89,7 @@ class LiveRunSummary:
     description: str | Unset = UNSET
     reason: str | Unset = UNSET
     names: LiveRunSummaryNames | Unset = UNSET
+    paper: LiveRunPaperFigure | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -117,6 +124,10 @@ class LiveRunSummary:
         if not isinstance(self.names, Unset):
             names = self.names.to_dict()
 
+        paper: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.paper, Unset):
+            paper = self.paper.to_dict()
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -140,11 +151,14 @@ class LiveRunSummary:
             field_dict["reason"] = reason
         if names is not UNSET:
             field_dict["names"] = names
+        if paper is not UNSET:
+            field_dict["paper"] = paper
 
         return field_dict
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.live_run_paper_figure import LiveRunPaperFigure
         from ..models.live_run_summary_names import LiveRunSummaryNames
         from ..models.live_source import LiveSource
 
@@ -185,6 +199,13 @@ class LiveRunSummary:
         else:
             names = LiveRunSummaryNames.from_dict(_names)
 
+        _paper = d.pop("paper", UNSET)
+        paper: LiveRunPaperFigure | Unset
+        if isinstance(_paper, Unset):
+            paper = UNSET
+        else:
+            paper = LiveRunPaperFigure.from_dict(_paper)
+
         live_run_summary = cls(
             strategy_id=strategy_id,
             run_id=run_id,
@@ -199,6 +220,7 @@ class LiveRunSummary:
             description=description,
             reason=reason,
             names=names,
+            paper=paper,
         )
 
         live_run_summary.additional_properties = d

@@ -25,12 +25,19 @@ class SignalSubscriptionRunRequest:
             pool delivers its first candle. `false`: it is told at once, with a stand-in instrument made of the pool's
             address and `<exchange>:<segment>`. A centralized exchange's source accepts the field and ignores it. See "The
             instrument of a pool" in the Live execution guide. Default: True.
+        dedupe_minutes (int | Unset): A duplicate window, in minutes: while it lasts, a notice about an instrument this
+            feed already attached is not
+            attached again, and its delivery is `SKIPPED` with the reason `DUPLICATE`. It counts from the attachment the
+            feed made, so a repeat while the instrument is still attached does not move it. Left out, the feed has none
+            (as before); `0` turns it off. For a run this subscription already feeds, a `dedupeMinutes` you send is the
+            one thing that changes.
     """
 
     run_id: str
     type_: SignalSubscriptionRunRequestType | Unset = SignalSubscriptionRunRequestType.KLINE
     warm_from: int | Unset = 0
     resolve_instrument: bool | Unset = True
+    dedupe_minutes: int | Unset = UNSET
 
     def to_dict(self) -> dict[str, Any]:
         run_id = self.run_id
@@ -42,6 +49,8 @@ class SignalSubscriptionRunRequest:
         warm_from = self.warm_from
 
         resolve_instrument = self.resolve_instrument
+
+        dedupe_minutes = self.dedupe_minutes
 
         field_dict: dict[str, Any] = {}
 
@@ -56,6 +65,8 @@ class SignalSubscriptionRunRequest:
             field_dict["warmFrom"] = warm_from
         if resolve_instrument is not UNSET:
             field_dict["resolveInstrument"] = resolve_instrument
+        if dedupe_minutes is not UNSET:
+            field_dict["dedupeMinutes"] = dedupe_minutes
 
         return field_dict
 
@@ -75,11 +86,14 @@ class SignalSubscriptionRunRequest:
 
         resolve_instrument = d.pop("resolveInstrument", UNSET)
 
+        dedupe_minutes = d.pop("dedupeMinutes", UNSET)
+
         signal_subscription_run_request = cls(
             run_id=run_id,
             type_=type_,
             warm_from=warm_from,
             resolve_instrument=resolve_instrument,
+            dedupe_minutes=dedupe_minutes,
         )
 
         return signal_subscription_run_request

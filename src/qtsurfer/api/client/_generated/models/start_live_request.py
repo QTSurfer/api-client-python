@@ -48,6 +48,12 @@ class StartLiveRequest:
             broadcast; any other plan gets `429`. It can be asked for **only when the run is started** (not added
             later), and it also turns `relay` on. See the "Live execution" guide, "A plain WebSocket stream of a run".
              Default: False.
+        store_signals (bool | Unset): Record the signals of each source you attach to this run into files you can
+            download. Only for a run that
+            waits, one started with no source: with a source in `sources` it is `400`, and so is anything other than
+            `true` or `false`. It can be set **only when the run is started** and holds for every attachment of the
+            run. See the "Live execution" guide, "Recording the signals of an attachment".
+             Default: False.
         warm_from (int | Unset): How many seconds before the run's start to replay the market feed from, so the
             strategy's indicators and
             windows have history when its first live tick arrives. `0` replays nothing: the run delivers its first
@@ -75,6 +81,7 @@ class StartLiveRequest:
         paper (LivePaperConfig | Unset): Paper trading for this run: the same economics as a backtest's `baseConfig`
             (same fields,
             defaults and limits), plus `output` and `accounts`. An empty object takes every default.
+            `emulator` takes the same object as a sweep's `baseConfig`.
             By default each quote currency the run trades gets its own simulated account, opened with
             `initialFunding` in that currency; with `accounts: instrument` each instrument gets one
             instead. Accounts are never added together. As returned on a run, the block is
@@ -88,6 +95,7 @@ class StartLiveRequest:
     relay: bool | Unset = False
     sandbox: bool | Unset = False
     stream: bool | Unset = False
+    store_signals: bool | Unset = False
     warm_from: int | Unset = UNSET
     sandbox_minutes: int | Unset = UNSET
     name: str | Unset = UNSET
@@ -117,6 +125,8 @@ class StartLiveRequest:
 
         stream = self.stream
 
+        store_signals = self.store_signals
+
         warm_from = self.warm_from
 
         sandbox_minutes = self.sandbox_minutes
@@ -144,6 +154,8 @@ class StartLiveRequest:
             field_dict["sandbox"] = sandbox
         if stream is not UNSET:
             field_dict["stream"] = stream
+        if store_signals is not UNSET:
+            field_dict["storeSignals"] = store_signals
         if warm_from is not UNSET:
             field_dict["warmFrom"] = warm_from
         if sandbox_minutes is not UNSET:
@@ -193,6 +205,8 @@ class StartLiveRequest:
 
         stream = d.pop("stream", UNSET)
 
+        store_signals = d.pop("storeSignals", UNSET)
+
         warm_from = d.pop("warmFrom", UNSET)
 
         sandbox_minutes = d.pop("sandboxMinutes", UNSET)
@@ -215,6 +229,7 @@ class StartLiveRequest:
             relay=relay,
             sandbox=sandbox,
             stream=stream,
+            store_signals=store_signals,
             warm_from=warm_from,
             sandbox_minutes=sandbox_minutes,
             name=name,

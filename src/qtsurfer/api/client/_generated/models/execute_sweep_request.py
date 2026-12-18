@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -40,6 +40,47 @@ class ExecuteSweepRequest:
             (`resample`/`differential`/`outMode`) applied by `GET .../equityCurve` whenever ITS OWN query params are absent,
             for a curve this sweep retained. The transform half never affects retention or `sweepId` — a caller can always
             override it per-request at read time regardless of what was submitted here.
+        offset (str | Unset): Attach the strategy late, as live attaches it when a notice arrives: when the notice
+            arrives. Either a duration after the first data point of the prepared range, or an ISO-8601
+            date-time.
+
+            The strategy sees nothing before the first data point at or after
+            `first data point + offset + attachDelay` (or `offset + attachDelay` for a date-time), and
+            its `onAttach` runs on that point, with its time as the clock. A bar is delivered whole: the
+            first bar is the first one that opens at or after that instant.
+
+            A duration is numbers each followed by a unit (`d`, `h`, `m`, `s`, `ms`), the units from
+            largest to smallest and each at most once, with no spaces: `500ms`, `1000s`, `90m`, `1h30m`,
+            `2d`; at most `30d`. A date-time with no zone is UTC; a date without a time is not taken.
+
+            A date-time is checked against the data the prepare covers, a dataset's own span included:
+            one before the data starts is `400`. A late attach that falls after the data ends is `400`
+            when the range shows it, and otherwise a failed run saying where the attach fell and where
+            the data ended.
+
+            Omit it, or send `0s`, to attach on the first data point. Two spellings of one value
+            (`90m`, `1h30m`) are the same request.
+        offsets (list[str] | Unset): Run the grid at several late attaches in one sweep. Every parameter vector runs
+            once at
+            each offset, attached as `offset` would attach it, and the sweep ranks the vector by how
+            it did at its worst offset.
+
+            2 to 16 values, all durations or all ISO-8601 date-times: a list that mixes the two is
+            `400`. It cannot be sent together with `offset`, nor with `walkForward`. `attachDelay`
+            adds to every offset.
+
+            The values are sorted by what they resolve to, and two spellings of one value (`90m`,
+            `1h30m`) count once, so the same offsets in another order or spelling are the same
+            request; fewer than two different values is `400`. The sweep answers with that sorted
+            list, one spelling each.
+
+            Every offset reads the same data. An offset that falls at or past the end of the data
+            fails the sweep, saying which. The sweep makes the grid size times the number of offsets
+            runs (`totalRuns`).
+        attach_delay (str | Unset): The time from the notice (`offset`) to the first data point the strategy sees: live,
+            what
+            it takes to attach a strategy after a notice. A duration as `offset` takes one: `0s`,
+            `500ms`, `2s`, `1m30s`. Adds to `offset`.
     """
 
     strategy_id: str
@@ -50,6 +91,9 @@ class ExecuteSweepRequest:
     min_trade_floor: int | Unset = 30
     walk_forward: WalkForwardRequest | Unset = UNSET
     equity_curve: EquityCurveRequest | Unset = UNSET
+    offset: str | Unset = UNSET
+    offsets: list[str] | Unset = UNSET
+    attach_delay: str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -75,6 +119,14 @@ class ExecuteSweepRequest:
         if not isinstance(self.equity_curve, Unset):
             equity_curve = self.equity_curve.to_dict()
 
+        offset = self.offset
+
+        offsets: list[str] | Unset = UNSET
+        if not isinstance(self.offsets, Unset):
+            offsets = self.offsets
+
+        attach_delay = self.attach_delay
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -95,6 +147,12 @@ class ExecuteSweepRequest:
             field_dict["walkForward"] = walk_forward
         if equity_curve is not UNSET:
             field_dict["equityCurve"] = equity_curve
+        if offset is not UNSET:
+            field_dict["offset"] = offset
+        if offsets is not UNSET:
+            field_dict["offsets"] = offsets
+        if attach_delay is not UNSET:
+            field_dict["attachDelay"] = attach_delay
 
         return field_dict
 
@@ -137,6 +195,12 @@ class ExecuteSweepRequest:
         else:
             equity_curve = EquityCurveRequest.from_dict(_equity_curve)
 
+        offset = d.pop("offset", UNSET)
+
+        offsets = cast(list[str], d.pop("offsets", UNSET))
+
+        attach_delay = d.pop("attachDelay", UNSET)
+
         execute_sweep_request = cls(
             strategy_id=strategy_id,
             sweep=sweep,
@@ -146,6 +210,9 @@ class ExecuteSweepRequest:
             min_trade_floor=min_trade_floor,
             walk_forward=walk_forward,
             equity_curve=equity_curve,
+            offset=offset,
+            offsets=offsets,
+            attach_delay=attach_delay,
         )
 
         execute_sweep_request.additional_properties = d

@@ -13,6 +13,7 @@ from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
     from ..models.equity_curve_result import EquityCurveResult
+    from ..models.execution_emulator import ExecutionEmulator
     from ..models.notice import Notice
     from ..models.result_map_params import ResultMapParams
 
@@ -64,12 +65,45 @@ class ResultMap:
             cagr (float | Unset): Compound Annual Growth Rate (eg. 0.15 for 15%) Example: 0.1534.
             max_drawdown (float | Unset): Maximum absolute drawdown in the output currency Example: 12.5.
             max_drawdown_percent (float | Unset): Maximum percentage drawdown from peak equity Example: 8.75.
+            gross_profit (float | Unset): Sum of the PnL of the winning trades (PnL above zero), in the output currency.
+            gross_loss (float | Unset): Sum of the PnL of every other trade, as a positive amount. A trade of zero counts as
+                a loss of nothing.
+            average_win (float | Unset): `grossProfit` over the winning trades. Absent when no trade won.
+            average_loss (float | Unset): `grossLoss` over the losing trades, trades of zero included. Absent when no trade
+                lost.
+            payoff_ratio (float | Unset): `averageWin` over `averageLoss`. Absent when either is absent or `grossLoss` is 0.
+            profit_factor (float | Unset): `grossProfit` over `grossLoss`; 0 when every trade lost. Absent when `grossLoss`
+                is 0 (nothing was lost).
+            expectancy (float | Unset): Average PnL per trade: `grossProfit` minus `grossLoss`, over the trades. Absent when
+                there is no trade.
+            recovery_factor (float | Unset): `pnlTotal` over `maxDrawdown`. Absent when the equity never fell.
             equity_curve (EquityCurveResult | Unset): An equity curve, shaped per `meta.outMode`: `points` when `ARRAY`,
                 `timestamps` + `equities` (parallel arrays) when `SHORT`. Used identically wherever a curve is returned — a
                 plain backtest's inline `equityCurve`, a sweep row's `equityCurve` and a live paper account's curve (`GET
                 /live/{runId}/paper/equity`) are the same type. `url` is present *instead of* any points when the curve is
                 served by pointer rather than inline (a sweep row's top-N winners only): `GET` it separately to fetch this exact
                 same shape with the points populated.
+            emulator (ExecutionEmulator | Unset): How the orders of a backtest are filled. Omit it to keep the default
+                execution: a fill at
+                the signal price with the fee rates of `baseConfig`. Accepted by `executeSweep` (walk-forward
+                included) and by the `paper` block of a live run; `execute` refuses it with `400`.
+
+                - `classic`: the default execution with a choice of fee model and slippage.
+                - `amm`: orders are priced against a DEX pool, so their size moves the price they get. The
+                  pool's own fees apply and are charged in the quote asset: leave `feeRate`, `buyFeeRate`,
+                  `sellFeeRate` and `feeLeg` out (a rate other than the default, or `feeLeg: BASE`, is `400`;
+                  the default values are accepted and have no effect).
+                - `auto`: picks one from the kind of venue. `venue: cex` is `classic`; `venue: dex` with a
+                  `protocol` is `amm` for that pool, and the rules of `amm` apply.
+
+                An unknown kind, an unknown parameter or a value out of range is `400` naming it, before
+                anything runs. Amounts in `amm` parameters are in the quote asset (SOL) and whole tokens.
+                See the sweep guide for every parameter and its default.
+            offset (str | Unset): The `offset` the run attached at, in one spelling (`1h30m` for `90m`, a date-time in UTC).
+                Present only for a run with a late attach.
+            attach_delay (str | Unset): The `attachDelay` the run attached at, present with `offset`.
+            attached_at (int | Unset): The instant the late attach resolved to, epoch milliseconds: the first data point the
+                strategy saw is the first at or after it. Present with `offset`.
             params (ResultMapParams | Unset): The strategy properties this run was given, echoed back as sent. Absent when
                 the request carried none, so its presence is what distinguishes a parameterised run from one at the declared
                 defaults — a stored result cannot otherwise say which vector produced it, and this endpoint is meant to be
@@ -103,7 +137,19 @@ class ResultMap:
     cagr: float | Unset = UNSET
     max_drawdown: float | Unset = UNSET
     max_drawdown_percent: float | Unset = UNSET
+    gross_profit: float | Unset = UNSET
+    gross_loss: float | Unset = UNSET
+    average_win: float | Unset = UNSET
+    average_loss: float | Unset = UNSET
+    payoff_ratio: float | Unset = UNSET
+    profit_factor: float | Unset = UNSET
+    expectancy: float | Unset = UNSET
+    recovery_factor: float | Unset = UNSET
     equity_curve: EquityCurveResult | Unset = UNSET
+    emulator: ExecutionEmulator | Unset = UNSET
+    offset: str | Unset = UNSET
+    attach_delay: str | Unset = UNSET
+    attached_at: int | Unset = UNSET
     params: ResultMapParams | Unset = UNSET
     signal_count: int | Unset = UNSET
     signals_id: str | Unset = UNSET
@@ -149,9 +195,35 @@ class ResultMap:
 
         max_drawdown_percent = self.max_drawdown_percent
 
+        gross_profit = self.gross_profit
+
+        gross_loss = self.gross_loss
+
+        average_win = self.average_win
+
+        average_loss = self.average_loss
+
+        payoff_ratio = self.payoff_ratio
+
+        profit_factor = self.profit_factor
+
+        expectancy = self.expectancy
+
+        recovery_factor = self.recovery_factor
+
         equity_curve: dict[str, Any] | Unset = UNSET
         if not isinstance(self.equity_curve, Unset):
             equity_curve = self.equity_curve.to_dict()
+
+        emulator: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.emulator, Unset):
+            emulator = self.emulator.to_dict()
+
+        offset = self.offset
+
+        attach_delay = self.attach_delay
+
+        attached_at = self.attached_at
 
         params: dict[str, Any] | Unset = UNSET
         if not isinstance(self.params, Unset):
@@ -207,8 +279,32 @@ class ResultMap:
             field_dict["maxDrawdown"] = max_drawdown
         if max_drawdown_percent is not UNSET:
             field_dict["maxDrawdownPercent"] = max_drawdown_percent
+        if gross_profit is not UNSET:
+            field_dict["grossProfit"] = gross_profit
+        if gross_loss is not UNSET:
+            field_dict["grossLoss"] = gross_loss
+        if average_win is not UNSET:
+            field_dict["averageWin"] = average_win
+        if average_loss is not UNSET:
+            field_dict["averageLoss"] = average_loss
+        if payoff_ratio is not UNSET:
+            field_dict["payoffRatio"] = payoff_ratio
+        if profit_factor is not UNSET:
+            field_dict["profitFactor"] = profit_factor
+        if expectancy is not UNSET:
+            field_dict["expectancy"] = expectancy
+        if recovery_factor is not UNSET:
+            field_dict["recoveryFactor"] = recovery_factor
         if equity_curve is not UNSET:
             field_dict["equityCurve"] = equity_curve
+        if emulator is not UNSET:
+            field_dict["emulator"] = emulator
+        if offset is not UNSET:
+            field_dict["offset"] = offset
+        if attach_delay is not UNSET:
+            field_dict["attachDelay"] = attach_delay
+        if attached_at is not UNSET:
+            field_dict["attachedAt"] = attached_at
         if params is not UNSET:
             field_dict["params"] = params
         if signal_count is not UNSET:
@@ -229,6 +325,7 @@ class ResultMap:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.equity_curve_result import EquityCurveResult
+        from ..models.execution_emulator import ExecutionEmulator
         from ..models.notice import Notice
         from ..models.result_map_params import ResultMapParams
 
@@ -270,12 +367,41 @@ class ResultMap:
 
         max_drawdown_percent = d.pop("maxDrawdownPercent", UNSET)
 
+        gross_profit = d.pop("grossProfit", UNSET)
+
+        gross_loss = d.pop("grossLoss", UNSET)
+
+        average_win = d.pop("averageWin", UNSET)
+
+        average_loss = d.pop("averageLoss", UNSET)
+
+        payoff_ratio = d.pop("payoffRatio", UNSET)
+
+        profit_factor = d.pop("profitFactor", UNSET)
+
+        expectancy = d.pop("expectancy", UNSET)
+
+        recovery_factor = d.pop("recoveryFactor", UNSET)
+
         _equity_curve = d.pop("equityCurve", UNSET)
         equity_curve: EquityCurveResult | Unset
         if isinstance(_equity_curve, Unset):
             equity_curve = UNSET
         else:
             equity_curve = EquityCurveResult.from_dict(_equity_curve)
+
+        _emulator = d.pop("emulator", UNSET)
+        emulator: ExecutionEmulator | Unset
+        if isinstance(_emulator, Unset):
+            emulator = UNSET
+        else:
+            emulator = ExecutionEmulator.from_dict(_emulator)
+
+        offset = d.pop("offset", UNSET)
+
+        attach_delay = d.pop("attachDelay", UNSET)
+
+        attached_at = d.pop("attachedAt", UNSET)
 
         _params = d.pop("params", UNSET)
         params: ResultMapParams | Unset
@@ -322,7 +448,19 @@ class ResultMap:
             cagr=cagr,
             max_drawdown=max_drawdown,
             max_drawdown_percent=max_drawdown_percent,
+            gross_profit=gross_profit,
+            gross_loss=gross_loss,
+            average_win=average_win,
+            average_loss=average_loss,
+            payoff_ratio=payoff_ratio,
+            profit_factor=profit_factor,
+            expectancy=expectancy,
+            recovery_factor=recovery_factor,
             equity_curve=equity_curve,
+            emulator=emulator,
+            offset=offset,
+            attach_delay=attach_delay,
+            attached_at=attached_at,
             params=params,
             signal_count=signal_count,
             signals_id=signals_id,

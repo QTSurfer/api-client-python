@@ -22,7 +22,7 @@ PUBLIC_API = "qtsurfer.api.client.api"
 #: Operations declared by the OpenAPI spec this package is generated from.
 #: Every one of them must be accounted for below, either as a generated module
 #: or as a documented exception.
-SPEC_OPERATION_COUNT = 81
+SPEC_OPERATION_COUNT = 90
 
 #: Each spec ``operationId`` the generator turns into an endpoint module, mapped
 #: to the ``(tag package, module name)`` it lands under.
@@ -50,6 +50,7 @@ SPEC_ENDPOINTS: dict[str, tuple[str, str]] = {
     "listExchanges": ("exchange", "list_exchanges"),
     "listInstruments": ("exchange", "list_instruments"),
     "listSegmentInstruments": ("exchange", "list_segment_instruments"),
+    "listExchangeListings": ("exchange", "list_exchange_listings"),
     "downloadTickers": ("exchange", "download_tickers"),
     "downloadKlines": ("exchange", "download_klines"),
     "validateStrategy": ("strategy", "validate_strategy"),
@@ -108,6 +109,14 @@ SPEC_ENDPOINTS: dict[str, tuple[str, str]] = {
     "getLiveRun": ("live_execution", "get_live_run"),
     "getLiveRunPaper": ("live_execution", "get_live_run_paper"),
     "getLiveRunPaperEquity": ("live_execution", "get_live_run_paper_equity"),
+    "getLiveRunPaperSummary": ("live_execution", "get_live_run_paper_summary"),
+    "getLiveRunPaperPnl": ("live_execution", "get_live_run_paper_pnl"),
+    "getLiveRunPaperInstruments": ("live_execution", "get_live_run_paper_instruments"),
+    "getLivePaperRunsSummary": ("live_execution", "get_live_paper_runs_summary"),
+    "getLivePaperCurvesAcrossRuns": ("live_execution", "get_live_paper_curves_across_runs"),
+    "getLivePaperAccounts": ("live_execution", "get_live_paper_accounts"),
+    "getLiveAttachmentSignals": ("live_execution", "get_live_attachment_signals"),
+    "deleteLiveAttachmentSignals": ("live_execution", "delete_live_attachment_signals"),
     "getLive": ("live_execution", "get_live"),
     "stopLive": ("live_execution", "stop_live"),
     "listLive": ("live_execution", "list_live"),

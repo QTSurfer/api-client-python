@@ -8,6 +8,7 @@ from attrs import field as _attrs_field
 
 from ..models.sweep_sensitivity_objective import SweepSensitivityObjective
 from ..models.sweep_sensitivity_status import SweepSensitivityStatus
+from ..models.sweep_sensitivity_view import SweepSensitivityView
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
@@ -27,7 +28,11 @@ class SweepSensitivity:
             sweep_id (str | Unset):
             status (SweepSensitivityStatus | Unset):
             objective (SweepSensitivityObjective | Unset):
-            rows_analysed (int | Unset): Rows available when this was computed. Grows while a sweep is still running.
+            view (SweepSensitivityView | Unset): Which rows were aggregated: `robust`, one per parameter vector at its worst
+                offset, or `offset`, the runs at the one `offset` asked for. Present only for a sweep submitted with `offsets`.
+            offset (str | Unset): The offset the aggregates are at, in one spelling. Present with `view: offset`.
+            rows_analysed (int | Unset): Rows available when this was computed. Grows while a sweep is still running. In the
+                `robust` view of a sweep submitted with `offsets` it counts vectors, not runs.
             marginals (list[SweepMarginal] | Unset):
             heatmaps (list[SweepHeatmap] | Unset):
             heatmaps_truncated (bool | Unset): True when at least one two-parameter surface was left out to stay inside the
@@ -38,6 +43,8 @@ class SweepSensitivity:
     sweep_id: str | Unset = UNSET
     status: SweepSensitivityStatus | Unset = UNSET
     objective: SweepSensitivityObjective | Unset = UNSET
+    view: SweepSensitivityView | Unset = UNSET
+    offset: str | Unset = UNSET
     rows_analysed: int | Unset = UNSET
     marginals: list[SweepMarginal] | Unset = UNSET
     heatmaps: list[SweepHeatmap] | Unset = UNSET
@@ -54,6 +61,12 @@ class SweepSensitivity:
         objective: str | Unset = UNSET
         if not isinstance(self.objective, Unset):
             objective = self.objective.value
+
+        view: str | Unset = UNSET
+        if not isinstance(self.view, Unset):
+            view = self.view.value
+
+        offset = self.offset
 
         rows_analysed = self.rows_analysed
 
@@ -82,6 +95,10 @@ class SweepSensitivity:
             field_dict["status"] = status
         if objective is not UNSET:
             field_dict["objective"] = objective
+        if view is not UNSET:
+            field_dict["view"] = view
+        if offset is not UNSET:
+            field_dict["offset"] = offset
         if rows_analysed is not UNSET:
             field_dict["rowsAnalysed"] = rows_analysed
         if marginals is not UNSET:
@@ -115,6 +132,15 @@ class SweepSensitivity:
         else:
             objective = SweepSensitivityObjective(_objective)
 
+        _view = d.pop("view", UNSET)
+        view: SweepSensitivityView | Unset
+        if isinstance(_view, Unset):
+            view = UNSET
+        else:
+            view = SweepSensitivityView(_view)
+
+        offset = d.pop("offset", UNSET)
+
         rows_analysed = d.pop("rowsAnalysed", UNSET)
 
         _marginals = d.pop("marginals", UNSET)
@@ -141,6 +167,8 @@ class SweepSensitivity:
             sweep_id=sweep_id,
             status=status,
             objective=objective,
+            view=view,
+            offset=offset,
             rows_analysed=rows_analysed,
             marginals=marginals,
             heatmaps=heatmaps,

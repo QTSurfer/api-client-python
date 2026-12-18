@@ -36,10 +36,11 @@ class SweepProgress:
             stalled_seconds (int | Unset): Seconds since anything last advanced. Omitted on a finished sweep, where it would
                 only measure how long ago it finished, and on sweeps submitted before this field existed.
             eta_seconds (int | Unset): Rough seconds remaining, extrapolated from the rate observed so far and assuming
-                nothing else competes for capacity. It can run long when a sweep spent part of its life waiting to be retried,
-                since that wait dilutes the observed rate. **Omitted, never zero, when it cannot be computed**: a sweep with
-                nothing finished yet has no rate to extrapolate from, and a zero would read as "about to finish". Excludes queue
-                wait entirely; `retrying` and `stalledSeconds` are where that shows up.
+                nothing else competes for capacity. It is an estimate, not a countdown: it can be short as well as long, most of
+                all on its first figure and in the last seconds, and it can run long when a sweep spent part of its life waiting
+                to be retried. **Omitted, never zero, when it cannot be computed**: early in a run there is no rate to
+                extrapolate from yet, and a zero would read as "about to finish". Excludes queue wait entirely; `retrying` and
+                `stalledSeconds` are where that shows up.
     """
 
     done: int

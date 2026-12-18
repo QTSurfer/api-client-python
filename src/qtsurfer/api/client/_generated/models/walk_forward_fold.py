@@ -27,7 +27,10 @@ class WalkForwardFold:
             out_of_sample_to (int): End of the scoring window, exclusive.
             params (WalkForwardFoldParams): The parameter vector that won this fold's optimization window.
             in_sample_sharpe (float): How that winner scored on the window it was chosen on.
-            out_of_sample (SweepRunRow):
+            out_of_sample (SweepRunRow): One run of a sweep. In the `robust` view of a sweep submitted with `offsets`, an
+                entry stands for a parameter vector instead: its figures, `runIx`, `offset` and `attachedAt` are those of the
+                vector's worst offset (`aborted` and `belowTradeFloor` are true when any of its offsets has them), and
+                `byOffset` holds the vector at every offset.
             vectors_run (int): Vectors this fold evaluated in-sample before picking its winner.
     """
 

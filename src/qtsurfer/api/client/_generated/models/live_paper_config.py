@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 
@@ -10,6 +10,10 @@ from ..models.live_paper_config_fee_leg import LivePaperConfigFeeLeg
 from ..models.live_paper_config_output import LivePaperConfigOutput
 from ..types import UNSET, Unset
 
+if TYPE_CHECKING:
+    from ..models.execution_emulator import ExecutionEmulator
+
+
 T = TypeVar("T", bound="LivePaperConfig")
 
 
@@ -17,6 +21,7 @@ T = TypeVar("T", bound="LivePaperConfig")
 class LivePaperConfig:
     """Paper trading for this run: the same economics as a backtest's `baseConfig` (same fields,
     defaults and limits), plus `output` and `accounts`. An empty object takes every default.
+    `emulator` takes the same object as a sweep's `baseConfig`.
     By default each quote currency the run trades gets its own simulated account, opened with
     `initialFunding` in that currency; with `accounts: instrument` each instrument gets one
     instead. Accounts are never added together. As returned on a run, the block is
@@ -46,6 +51,22 @@ class LivePaperConfig:
                 backtest of the instrument but less realistic, since a venue has one wallet per asset and not one per pair. It
                 needs the instruments of the run named: a wildcard is refused, on every plan, at start and in every source
                 attached afterwards. Default: LivePaperConfigAccounts.CURRENCY.
+            emulator (ExecutionEmulator | Unset): How the orders of a backtest are filled. Omit it to keep the default
+                execution: a fill at
+                the signal price with the fee rates of `baseConfig`. Accepted by `executeSweep` (walk-forward
+                included) and by the `paper` block of a live run; `execute` refuses it with `400`.
+
+                - `classic`: the default execution with a choice of fee model and slippage.
+                - `amm`: orders are priced against a DEX pool, so their size moves the price they get. The
+                  pool's own fees apply and are charged in the quote asset: leave `feeRate`, `buyFeeRate`,
+                  `sellFeeRate` and `feeLeg` out (a rate other than the default, or `feeLeg: BASE`, is `400`;
+                  the default values are accepted and have no effect).
+                - `auto`: picks one from the kind of venue. `venue: cex` is `classic`; `venue: dex` with a
+                  `protocol` is `amm` for that pool, and the rules of `amm` apply.
+
+                An unknown kind, an unknown parameter or a value out of range is `400` naming it, before
+                anything runs. Amounts in `amm` parameters are in the quote asset (SOL) and whole tokens.
+                See the sweep guide for every parameter and its default.
     """
 
     initial_funding: float | Unset = 100.0
@@ -56,6 +77,7 @@ class LivePaperConfig:
     percent_amount_to_lock: float | Unset = UNSET
     output: LivePaperConfigOutput | Unset = LivePaperConfigOutput.SEPARATE
     accounts: LivePaperConfigAccounts | Unset = LivePaperConfigAccounts.CURRENCY
+    emulator: ExecutionEmulator | Unset = UNSET
 
     def to_dict(self) -> dict[str, Any]:
         initial_funding = self.initial_funding
@@ -80,6 +102,10 @@ class LivePaperConfig:
         if not isinstance(self.accounts, Unset):
             accounts = self.accounts.value
 
+        emulator: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.emulator, Unset):
+            emulator = self.emulator.to_dict()
+
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
@@ -99,11 +125,15 @@ class LivePaperConfig:
             field_dict["output"] = output
         if accounts is not UNSET:
             field_dict["accounts"] = accounts
+        if emulator is not UNSET:
+            field_dict["emulator"] = emulator
 
         return field_dict
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.execution_emulator import ExecutionEmulator
+
         d = dict(src_dict)
         initial_funding = d.pop("initialFunding", UNSET)
 
@@ -136,6 +166,13 @@ class LivePaperConfig:
         else:
             accounts = LivePaperConfigAccounts(_accounts)
 
+        _emulator = d.pop("emulator", UNSET)
+        emulator: ExecutionEmulator | Unset
+        if isinstance(_emulator, Unset):
+            emulator = UNSET
+        else:
+            emulator = ExecutionEmulator.from_dict(_emulator)
+
         live_paper_config = cls(
             initial_funding=initial_funding,
             fee_rate=fee_rate,
@@ -145,6 +182,7 @@ class LivePaperConfig:
             percent_amount_to_lock=percent_amount_to_lock,
             output=output,
             accounts=accounts,
+            emulator=emulator,
         )
 
         return live_paper_config

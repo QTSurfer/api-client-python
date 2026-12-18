@@ -69,16 +69,21 @@ class LiveRunWithStream:
                 exceeding its resource allowance; the text says which limit) or one of a fixed set of sentences for
                 a `FAILED` run: the strategy cannot consume the source type the run was started with, the run's
                 definition was refused, the pool address of a `dex` run is not a pool of its protocol on its chain,
-                the platform has no room to follow the pool of a `dex` run, the run could not start after several
+                the platform has no room to follow the pool of a `dex` run or has no data of it, the run could not start after
+                several
                 attempts, the strategy failed while processing data, the run lost its data feed, or the generic
                 `The run failed.`. The set may grow:
                 read an unrecognised sentence as a failure and do not parse it. A `FAILED` run usually stays
                 `desired: RUNNING` until you stop it, and counts as active (`409` on a new start, and toward your
                 live-run limit) until then; one that cannot run, and will not by waiting, because its strategy cannot
-                consume its source type or because the pool of a `dex` run is not a pool or has no room to be followed,
-                is stopped by the platform itself (`desired: STOPPED`), so it holds no place.
+                consume its source type or because the pool of a `dex` run is not a pool, has no room to be followed or has no
+                data,
+                is stopped by the platform itself (`desired: STOPPED`), so it holds no place. A `dex` pool the platform
+                will not follow does not normally fail the run: its attachment ends `DETACHED` and the run waits (`WAITING`).
             attachments (list[LiveAttachment] | Unset): The market-data sources attached to the run, with their state. See
                 the "Attaching and detaching a source" section of the Live execution guide.
+            store_signals (bool | Unset): `true` for a run started with `storeSignals`: each of its attachments records its
+                signals. Absent otherwise.
             gate (LiveRunGate | Unset): The sandbox trial's promotion verdict. Absent for the whole trial and present once
                 it ends, so an absent `gate` means the trial has not finished. A run that started in `LIVE` without a trial has
                 it from the start: the verdict of the earlier run it relies on, with `inheritedFrom` naming that run. `passed`
@@ -87,6 +92,7 @@ class LiveRunWithStream:
             paper (LivePaperConfig | Unset): Paper trading for this run: the same economics as a backtest's `baseConfig`
                 (same fields,
                 defaults and limits), plus `output` and `accounts`. An empty object takes every default.
+                `emulator` takes the same object as a sweep's `baseConfig`.
                 By default each quote currency the run trades gets its own simulated account, opened with
                 `initialFunding` in that currency; with `accounts: instrument` each instrument gets one
                 instead. Accounts are never added together. As returned on a run, the block is
@@ -127,6 +133,7 @@ class LiveRunWithStream:
     description: str | Unset = UNSET
     reason: str | Unset = UNSET
     attachments: list[LiveAttachment] | Unset = UNSET
+    store_signals: bool | Unset = UNSET
     gate: LiveRunGate | Unset = UNSET
     paper: LivePaperConfig | Unset = UNSET
     stats: LiveRunStats | Unset = UNSET
@@ -174,6 +181,8 @@ class LiveRunWithStream:
                 attachments_item = attachments_item_data.to_dict()
                 attachments.append(attachments_item)
 
+        store_signals = self.store_signals
+
         gate: dict[str, Any] | Unset = UNSET
         if not isinstance(self.gate, Unset):
             gate = self.gate.to_dict()
@@ -217,6 +226,8 @@ class LiveRunWithStream:
             field_dict["reason"] = reason
         if attachments is not UNSET:
             field_dict["attachments"] = attachments
+        if store_signals is not UNSET:
+            field_dict["storeSignals"] = store_signals
         if gate is not UNSET:
             field_dict["gate"] = gate
         if paper is not UNSET:
@@ -284,6 +295,8 @@ class LiveRunWithStream:
 
                 attachments.append(attachments_item)
 
+        store_signals = d.pop("storeSignals", UNSET)
+
         _gate = d.pop("gate", UNSET)
         gate: LiveRunGate | Unset
         if isinstance(_gate, Unset):
@@ -327,6 +340,7 @@ class LiveRunWithStream:
             description=description,
             reason=reason,
             attachments=attachments,
+            store_signals=store_signals,
             gate=gate,
             paper=paper,
             stats=stats,

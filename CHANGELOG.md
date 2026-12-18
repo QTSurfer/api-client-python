@@ -6,6 +6,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.128.99] — 2026-12-18
+
+### Added
+
+- Read exchange listings and delistings, including the account's plan-dependent publication delay.
+- Read or delete an attachment's retained signal files. Feed a subscribed run with an optional duplicate window.
+- Read paper accounts, totals, equity curves, instruments and PnL per interval. Paper reads support
+  conditional requests, and a run's equity can return several instrument curves together.
+- Simulate late attachment in a backtest or sweep, rank sweep vectors across several offsets,
+  and inspect a single offset's leaderboard or sensitivity. Select the execution emulator for
+  backtests, sweeps and live paper runs.
+- Read the trade-outcome KPIs in backtests, sweeps and paper results, and inspect refused orders
+  in sweep rows.
+
+### Changed
+
+- Regenerate against OpenAPI 0.128.99. Backtest and sweep identifiers now depend on the engine
+  version. The default pool emulator execution lands on the next bar's close.
+
 ## [0.128.81] — 2026-12-01
 
 ### Added

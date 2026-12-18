@@ -122,21 +122,25 @@ def sync_detailed(
     backtest result with the curve included.
 
     The same request (same `prepareJobId`, `strategyId`, `storeSignals`, `equityCurve`,
-    `baseConfig`, `params`) always returns the same `jobId` (idempotent) — a request that omits
-    `equityCurve`, `baseConfig` or `params` dedupes exactly as it did before those fields
-    existed. Two different `params` vectors over one prepare are two different jobs, and `9`
-    and `9.0` are the same one.
+    `baseConfig`, `params`) returns the same `jobId` (idempotent) while the platform computes it
+    with the same engine; after an engine upgrade it is a new job, computed again. Two
+    different `params` vectors over one prepare are two different jobs, and `9` and `9.0` are
+    the same one.
 
     The re-run is an independent execution rather than a replay of the sweep trial — the two
     paths do not share a simulator — but they are pinned to agree: one vector run both ways
     matches on every leaderboard metric, asserted as a regression test. Treat a difference as a
-    bug worth reporting, not as expected behaviour.
+    bug worth reporting, not as expected behaviour. That holds with an execution emulator too:
+    send the sweep's `baseConfig.emulator` (the sweep result returns it with every default
+    filled in) and the run reproduces the row.
 
     Optionally takes `baseConfig`, the same `SweepBaseConfig` shape `executeSweep` accepts —
     `initialFunding`, `feeRate`, `percentAmountToLock`, etc. — so the same object can be reused
     against either endpoint. This endpoint has one effective fee rate rather than a sweep's
     independent buy/sell legs: a `baseConfig` that resolves to different buy/sell rates, or sets
     a non-default `feeLeg`, is rejected with `400` rather than silently collapsed to one side.
+    With an `emulator` that prices a DEX pool (`amm`, or `auto` with `venue: dex`) the pool
+    sets the fees: leave `feeRate`, `buyFeeRate` and `sellFeeRate` out.
 
     Works unchanged for a dataset-backed prepare (`exchangeId: user`) — the request body is
     identical either way, since the instrument and range are recovered from `prepareJobId`.
@@ -207,21 +211,25 @@ def sync(
     backtest result with the curve included.
 
     The same request (same `prepareJobId`, `strategyId`, `storeSignals`, `equityCurve`,
-    `baseConfig`, `params`) always returns the same `jobId` (idempotent) — a request that omits
-    `equityCurve`, `baseConfig` or `params` dedupes exactly as it did before those fields
-    existed. Two different `params` vectors over one prepare are two different jobs, and `9`
-    and `9.0` are the same one.
+    `baseConfig`, `params`) returns the same `jobId` (idempotent) while the platform computes it
+    with the same engine; after an engine upgrade it is a new job, computed again. Two
+    different `params` vectors over one prepare are two different jobs, and `9` and `9.0` are
+    the same one.
 
     The re-run is an independent execution rather than a replay of the sweep trial — the two
     paths do not share a simulator — but they are pinned to agree: one vector run both ways
     matches on every leaderboard metric, asserted as a regression test. Treat a difference as a
-    bug worth reporting, not as expected behaviour.
+    bug worth reporting, not as expected behaviour. That holds with an execution emulator too:
+    send the sweep's `baseConfig.emulator` (the sweep result returns it with every default
+    filled in) and the run reproduces the row.
 
     Optionally takes `baseConfig`, the same `SweepBaseConfig` shape `executeSweep` accepts —
     `initialFunding`, `feeRate`, `percentAmountToLock`, etc. — so the same object can be reused
     against either endpoint. This endpoint has one effective fee rate rather than a sweep's
     independent buy/sell legs: a `baseConfig` that resolves to different buy/sell rates, or sets
     a non-default `feeLeg`, is rejected with `400` rather than silently collapsed to one side.
+    With an `emulator` that prices a DEX pool (`amm`, or `auto` with `venue: dex`) the pool
+    sets the fees: leave `feeRate`, `buyFeeRate` and `sellFeeRate` out.
 
     Works unchanged for a dataset-backed prepare (`exchangeId: user`) — the request body is
     identical either way, since the instrument and range are recovered from `prepareJobId`.
@@ -287,21 +295,25 @@ async def asyncio_detailed(
     backtest result with the curve included.
 
     The same request (same `prepareJobId`, `strategyId`, `storeSignals`, `equityCurve`,
-    `baseConfig`, `params`) always returns the same `jobId` (idempotent) — a request that omits
-    `equityCurve`, `baseConfig` or `params` dedupes exactly as it did before those fields
-    existed. Two different `params` vectors over one prepare are two different jobs, and `9`
-    and `9.0` are the same one.
+    `baseConfig`, `params`) returns the same `jobId` (idempotent) while the platform computes it
+    with the same engine; after an engine upgrade it is a new job, computed again. Two
+    different `params` vectors over one prepare are two different jobs, and `9` and `9.0` are
+    the same one.
 
     The re-run is an independent execution rather than a replay of the sweep trial — the two
     paths do not share a simulator — but they are pinned to agree: one vector run both ways
     matches on every leaderboard metric, asserted as a regression test. Treat a difference as a
-    bug worth reporting, not as expected behaviour.
+    bug worth reporting, not as expected behaviour. That holds with an execution emulator too:
+    send the sweep's `baseConfig.emulator` (the sweep result returns it with every default
+    filled in) and the run reproduces the row.
 
     Optionally takes `baseConfig`, the same `SweepBaseConfig` shape `executeSweep` accepts —
     `initialFunding`, `feeRate`, `percentAmountToLock`, etc. — so the same object can be reused
     against either endpoint. This endpoint has one effective fee rate rather than a sweep's
     independent buy/sell legs: a `baseConfig` that resolves to different buy/sell rates, or sets
     a non-default `feeLeg`, is rejected with `400` rather than silently collapsed to one side.
+    With an `emulator` that prices a DEX pool (`amm`, or `auto` with `venue: dex`) the pool
+    sets the fees: leave `feeRate`, `buyFeeRate` and `sellFeeRate` out.
 
     Works unchanged for a dataset-backed prepare (`exchangeId: user`) — the request body is
     identical either way, since the instrument and range are recovered from `prepareJobId`.
@@ -370,21 +382,25 @@ async def asyncio(
     backtest result with the curve included.
 
     The same request (same `prepareJobId`, `strategyId`, `storeSignals`, `equityCurve`,
-    `baseConfig`, `params`) always returns the same `jobId` (idempotent) — a request that omits
-    `equityCurve`, `baseConfig` or `params` dedupes exactly as it did before those fields
-    existed. Two different `params` vectors over one prepare are two different jobs, and `9`
-    and `9.0` are the same one.
+    `baseConfig`, `params`) returns the same `jobId` (idempotent) while the platform computes it
+    with the same engine; after an engine upgrade it is a new job, computed again. Two
+    different `params` vectors over one prepare are two different jobs, and `9` and `9.0` are
+    the same one.
 
     The re-run is an independent execution rather than a replay of the sweep trial — the two
     paths do not share a simulator — but they are pinned to agree: one vector run both ways
     matches on every leaderboard metric, asserted as a regression test. Treat a difference as a
-    bug worth reporting, not as expected behaviour.
+    bug worth reporting, not as expected behaviour. That holds with an execution emulator too:
+    send the sweep's `baseConfig.emulator` (the sweep result returns it with every default
+    filled in) and the run reproduces the row.
 
     Optionally takes `baseConfig`, the same `SweepBaseConfig` shape `executeSweep` accepts —
     `initialFunding`, `feeRate`, `percentAmountToLock`, etc. — so the same object can be reused
     against either endpoint. This endpoint has one effective fee rate rather than a sweep's
     independent buy/sell legs: a `baseConfig` that resolves to different buy/sell rates, or sets
     a non-default `feeLeg`, is rejected with `400` rather than silently collapsed to one side.
+    With an `emulator` that prices a DEX pool (`amm`, or `auto` with `venue: dex`) the pool
+    sets the fees: leave `feeRate`, `buyFeeRate` and `sellFeeRate` out.
 
     Works unchanged for a dataset-backed prepare (`exchangeId: user`) — the request body is
     identical either way, since the instrument and range are recovered from `prepareJobId`.

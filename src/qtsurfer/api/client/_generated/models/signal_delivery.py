@@ -39,8 +39,9 @@ class SignalDelivery:
                 `PLAN_REQUIRED` (your plan no longer includes live runs or subscriptions), `OTHER_FEED` (the run reads another
                 market feed), `NOT_ACCEPTED` (the run's strategy does not accept that instrument or `type`) or `CAPACITY` (the
                 platform had no room). `SKIPPED`: `NOT_RUNNING`, `UNSUBSCRIBED` (the run is no longer fed, or the subscription
-                was cancelled), `ACCESS_REVOKED` (the provider revoked the code), `SUBSCRIPTION_EXPIRED` or `CHANNEL_DELETED`.
-                The set may grow.
+                was cancelled), `ACCESS_REVOKED` (the provider revoked the code), `SUBSCRIPTION_EXPIRED`, `CHANNEL_DELETED` or
+                `DUPLICATE` (the feed attached the same instrument within its duplicate window, `dedupeMinutes`). The set may
+                grow.
             message (str | Unset): A sentence saying more about a `REFUSED` delivery. Do not parse it.
             attachment_id (str | Unset): The attachment the delivery made, when it is `ATTACHED`.
             delivered_at_ms (int | Unset): When the delivery was made, or refused.

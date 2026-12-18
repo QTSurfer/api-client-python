@@ -93,7 +93,8 @@ def sync_detailed(
 
     **Polling it costs nothing when nothing changed.** The answer carries an `ETag`. Send it back
     in `If-None-Match` and the answer is `304` with no body for as long as the run reads the
-    same; any change to what this route answers gives a new tag.
+    same; any change to what this route answers gives a new tag. To be told when to read it
+    again, subscribe to `run:<runId>` on the WebSocket connection.
 
     Args:
         run_id (str):
@@ -141,7 +142,8 @@ def sync(
 
     **Polling it costs nothing when nothing changed.** The answer carries an `ETag`. Send it back
     in `If-None-Match` and the answer is `304` with no body for as long as the run reads the
-    same; any change to what this route answers gives a new tag.
+    same; any change to what this route answers gives a new tag. To be told when to read it
+    again, subscribe to `run:<runId>` on the WebSocket connection.
 
     Args:
         run_id (str):
@@ -184,7 +186,8 @@ async def asyncio_detailed(
 
     **Polling it costs nothing when nothing changed.** The answer carries an `ETag`. Send it back
     in `If-None-Match` and the answer is `304` with no body for as long as the run reads the
-    same; any change to what this route answers gives a new tag.
+    same; any change to what this route answers gives a new tag. To be told when to read it
+    again, subscribe to `run:<runId>` on the WebSocket connection.
 
     Args:
         run_id (str):
@@ -230,7 +233,8 @@ async def asyncio(
 
     **Polling it costs nothing when nothing changed.** The answer carries an `ETag`. Send it back
     in `If-None-Match` and the answer is `304` with no body for as long as the run reads the
-    same; any change to what this route answers gives a new tag.
+    same; any change to what this route answers gives a new tag. To be told when to read it
+    again, subscribe to `run:<runId>` on the WebSocket connection.
 
     Args:
         run_id (str):

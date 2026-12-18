@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -10,10 +10,13 @@ from ..models.execute_sweep_result_objective import ExecuteSweepResultObjective
 from ..models.execute_sweep_result_order import ExecuteSweepResultOrder
 from ..models.execute_sweep_result_ranking import ExecuteSweepResultRanking
 from ..models.execute_sweep_result_status import ExecuteSweepResultStatus
+from ..models.execute_sweep_result_view import ExecuteSweepResultView
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
+    from ..models.execution_emulator import ExecutionEmulator
     from ..models.job_state import JobState
+    from ..models.sweep_offset_attach import SweepOffsetAttach
     from ..models.sweep_progress import SweepProgress
     from ..models.sweep_run_row import SweepRunRow
     from ..models.walk_forward_result import WalkForwardResult
@@ -34,10 +37,46 @@ class ExecuteSweepResult:
         progress (SweepProgress): How far along a sweep is, and — when the sweep is still running — enough to tell a
             healthy one from a stuck one. The counts partition the shards (or, for a walk-forward sweep, the folds): every
             unit is either finished, failed, waiting to be retried, or not yet started.
-        leaderboard_size (int): Total result rows currently available.
+        leaderboard_size (int): Total result rows currently available. In the ranked `robust` view, the parameter
+            vectors that have a result at any offset, not the runs.
         truncated (bool): True only when the ranked view exceeds its display limit.
-        leaderboard (list[SweepRunRow]):
+        leaderboard (list[SweepRunRow]): The rows of the selected view. In the ranked `robust` view, one entry per
+            parameter vector, each a `SweepRunRow` read at the vector's worst offset, with `byOffset`: vectors with a result
+            at every offset first, then those still missing one (`complete: false`), then those with an aborted run at any
+            offset, each group ordered by `ranking`. With `order=natural`, one row per run.
         state (JobState): Information about a single job
+        emulator (ExecutionEmulator | Unset): How the orders of a backtest are filled. Omit it to keep the default
+            execution: a fill at
+            the signal price with the fee rates of `baseConfig`. Accepted by `executeSweep` (walk-forward
+            included) and by the `paper` block of a live run; `execute` refuses it with `400`.
+
+            - `classic`: the default execution with a choice of fee model and slippage.
+            - `amm`: orders are priced against a DEX pool, so their size moves the price they get. The
+              pool's own fees apply and are charged in the quote asset: leave `feeRate`, `buyFeeRate`,
+              `sellFeeRate` and `feeLeg` out (a rate other than the default, or `feeLeg: BASE`, is `400`;
+              the default values are accepted and have no effect).
+            - `auto`: picks one from the kind of venue. `venue: cex` is `classic`; `venue: dex` with a
+              `protocol` is `amm` for that pool, and the rules of `amm` apply.
+
+            An unknown kind, an unknown parameter or a value out of range is `400` naming it, before
+            anything runs. Amounts in `amm` parameters are in the quote asset (SOL) and whole tokens.
+            See the sweep guide for every parameter and its default.
+        offset (str | Unset): The `offset` the sweep attached at, in one spelling (`1h30m` for `90m`, a date-time in
+            UTC). Present only for a sweep with a late attach, once its data has been read. For a sweep submitted with
+            `offsets`, present only with `view: offset`, as the offset asked for.
+        attach_delay (str | Unset): The `attachDelay` the sweep attached at, present with `offset`; for a sweep
+            submitted with `offsets`, with `offsets`.
+        attached_at (int | Unset): The instant the late attach resolved to, epoch milliseconds: the first data point the
+            strategy saw is the first at or after it. Present with `offset`.
+        view (ExecuteSweepResultView | Unset): Present only for a sweep submitted with `offsets`. `offset` when
+            `?offset=` selected one offset: the sweep as that offset alone would read. `robust` otherwise: the ranked view
+            has one entry per parameter vector, read at its worst offset, with `byOffset`.
+        offsets (list[str] | Unset): The offsets the sweep attaches at, sorted by what they resolve to, one spelling
+            each (`1h30m` for `90m`, a date-time in UTC). Present only for a sweep submitted with `offsets`.
+        grid_size (int | Unset): The parameter vectors the grid expands to; every offset runs all of them, so a sweep
+            makes `gridSize` times the number of `offsets` runs. Present only for a sweep submitted with `offsets`.
+        attaches (list[SweepOffsetAttach] | Unset): One element per offset, in the order of `offsets`: where it attached
+            and its own `pbo`. Present only for a sweep submitted with `offsets`.
         ranking (ExecuteSweepResultRanking | Unset): Which ordering was actually applied, which is not always the one
             requested: a sweep with no stored parameter grid cannot be plateau-ranked and falls back to `raw`. Always `raw`
             when `order=natural`.
@@ -45,7 +84,11 @@ class ExecuteSweepResult:
             cross-validation: how often the configuration that won in-sample lands below median out-of-sample. Above ~0.5
             the sweep is selecting noise, whatever its top row says. Computed once when the last shard finishes, so it is
             absent while the sweep is still running and on sweeps too small for the statistic to mean anything.
-        pbo_splits (int | Unset): How many train/test splits the `pbo` figure was averaged over.
+            For a sweep submitted with `offsets` it is worked out over the runs of each offset on its own (see `attaches`).
+            With `view: robust` it is the highest of them, the one of the most overfit offset, and with `view: offset` it is
+            that offset's.
+        pbo_splits (int | Unset): How many train/test splits the `pbo` figure was averaged over; with `offsets`, the
+            splits of the offset `pbo` comes from.
         fail_reason (str | Unset): Why the sweep produced less than it should have — the cause reported by the **first**
             shard to fail, not a list. It is what turns an inscrutable empty leaderboard into an answer: a sweep can come
             back `PARTIAL` with `done: 0` because the strategy could not be loaded at all, and without this the response
@@ -68,6 +111,14 @@ class ExecuteSweepResult:
     truncated: bool
     leaderboard: list[SweepRunRow]
     state: JobState
+    emulator: ExecutionEmulator | Unset = UNSET
+    offset: str | Unset = UNSET
+    attach_delay: str | Unset = UNSET
+    attached_at: int | Unset = UNSET
+    view: ExecuteSweepResultView | Unset = UNSET
+    offsets: list[str] | Unset = UNSET
+    grid_size: int | Unset = UNSET
+    attaches: list[SweepOffsetAttach] | Unset = UNSET
     ranking: ExecuteSweepResultRanking | Unset = UNSET
     pbo: float | Unset = UNSET
     pbo_splits: int | Unset = UNSET
@@ -96,6 +147,33 @@ class ExecuteSweepResult:
             leaderboard.append(leaderboard_item)
 
         state = self.state.to_dict()
+
+        emulator: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.emulator, Unset):
+            emulator = self.emulator.to_dict()
+
+        offset = self.offset
+
+        attach_delay = self.attach_delay
+
+        attached_at = self.attached_at
+
+        view: str | Unset = UNSET
+        if not isinstance(self.view, Unset):
+            view = self.view.value
+
+        offsets: list[str] | Unset = UNSET
+        if not isinstance(self.offsets, Unset):
+            offsets = self.offsets
+
+        grid_size = self.grid_size
+
+        attaches: list[dict[str, Any]] | Unset = UNSET
+        if not isinstance(self.attaches, Unset):
+            attaches = []
+            for attaches_item_data in self.attaches:
+                attaches_item = attaches_item_data.to_dict()
+                attaches.append(attaches_item)
 
         ranking: str | Unset = UNSET
         if not isinstance(self.ranking, Unset):
@@ -126,6 +204,22 @@ class ExecuteSweepResult:
                 "state": state,
             }
         )
+        if emulator is not UNSET:
+            field_dict["emulator"] = emulator
+        if offset is not UNSET:
+            field_dict["offset"] = offset
+        if attach_delay is not UNSET:
+            field_dict["attachDelay"] = attach_delay
+        if attached_at is not UNSET:
+            field_dict["attachedAt"] = attached_at
+        if view is not UNSET:
+            field_dict["view"] = view
+        if offsets is not UNSET:
+            field_dict["offsets"] = offsets
+        if grid_size is not UNSET:
+            field_dict["gridSize"] = grid_size
+        if attaches is not UNSET:
+            field_dict["attaches"] = attaches
         if ranking is not UNSET:
             field_dict["ranking"] = ranking
         if pbo is not UNSET:
@@ -141,7 +235,9 @@ class ExecuteSweepResult:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.execution_emulator import ExecutionEmulator
         from ..models.job_state import JobState
+        from ..models.sweep_offset_attach import SweepOffsetAttach
         from ..models.sweep_progress import SweepProgress
         from ..models.sweep_run_row import SweepRunRow
         from ..models.walk_forward_result import WalkForwardResult
@@ -169,6 +265,39 @@ class ExecuteSweepResult:
             leaderboard.append(leaderboard_item)
 
         state = JobState.from_dict(d.pop("state"))
+
+        _emulator = d.pop("emulator", UNSET)
+        emulator: ExecutionEmulator | Unset
+        if isinstance(_emulator, Unset):
+            emulator = UNSET
+        else:
+            emulator = ExecutionEmulator.from_dict(_emulator)
+
+        offset = d.pop("offset", UNSET)
+
+        attach_delay = d.pop("attachDelay", UNSET)
+
+        attached_at = d.pop("attachedAt", UNSET)
+
+        _view = d.pop("view", UNSET)
+        view: ExecuteSweepResultView | Unset
+        if isinstance(_view, Unset):
+            view = UNSET
+        else:
+            view = ExecuteSweepResultView(_view)
+
+        offsets = cast(list[str], d.pop("offsets", UNSET))
+
+        grid_size = d.pop("gridSize", UNSET)
+
+        _attaches = d.pop("attaches", UNSET)
+        attaches: list[SweepOffsetAttach] | Unset = UNSET
+        if _attaches is not UNSET:
+            attaches = []
+            for attaches_item_data in _attaches:
+                attaches_item = SweepOffsetAttach.from_dict(attaches_item_data)
+
+                attaches.append(attaches_item)
 
         _ranking = d.pop("ranking", UNSET)
         ranking: ExecuteSweepResultRanking | Unset
@@ -200,6 +329,14 @@ class ExecuteSweepResult:
             truncated=truncated,
             leaderboard=leaderboard,
             state=state,
+            emulator=emulator,
+            offset=offset,
+            attach_delay=attach_delay,
+            attached_at=attached_at,
+            view=view,
+            offsets=offsets,
+            grid_size=grid_size,
+            attaches=attaches,
             ranking=ranking,
             pbo=pbo,
             pbo_splits=pbo_splits,

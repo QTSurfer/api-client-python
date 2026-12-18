@@ -82,6 +82,11 @@ from .error_next_call import ErrorNextCall
 from .error_next_call_body import ErrorNextCallBody
 from .error_next_call_method import ErrorNextCallMethod
 from .exchange import Exchange
+from .exchange_listing_event import ExchangeListingEvent
+from .exchange_listing_event_kind import ExchangeListingEventKind
+from .exchange_listing_event_origin import ExchangeListingEventOrigin
+from .exchange_listing_event_segment import ExchangeListingEventSegment
+from .exchange_listing_page import ExchangeListingPage
 from .exchange_venue_type import ExchangeVenueType
 from .execute_backtest_body import ExecuteBacktestBody
 from .execute_backtest_body_params import ExecuteBacktestBodyParams
@@ -92,9 +97,18 @@ from .execute_sweep_result_objective import ExecuteSweepResultObjective
 from .execute_sweep_result_order import ExecuteSweepResultOrder
 from .execute_sweep_result_ranking import ExecuteSweepResultRanking
 from .execute_sweep_result_status import ExecuteSweepResultStatus
+from .execute_sweep_result_view import ExecuteSweepResultView
+from .execution_emulator import ExecutionEmulator
+from .execution_emulator_params import ExecutionEmulatorParams
 from .finalize_dataset_upload_response_202 import FinalizeDatasetUploadResponse202
 from .get_backtest_result_response_202 import GetBacktestResultResponse202
+from .get_live_paper_curves_across_runs_group_by import GetLivePaperCurvesAcrossRunsGroupBy
+from .get_live_paper_curves_across_runs_interval import GetLivePaperCurvesAcrossRunsInterval
+from .get_live_paper_runs_summary_group_by import GetLivePaperRunsSummaryGroupBy
 from .get_live_run_paper_equity_measure import GetLiveRunPaperEquityMeasure
+from .get_live_run_paper_instruments_order import GetLiveRunPaperInstrumentsOrder
+from .get_live_run_paper_instruments_sort import GetLiveRunPaperInstrumentsSort
+from .get_live_run_paper_pnl_interval import GetLiveRunPaperPnlInterval
 from .get_live_run_signals_order import GetLiveRunSignalsOrder
 from .get_strategy_code_response_200 import GetStrategyCodeResponse200
 from .get_sweep_result_objective import GetSweepResultObjective
@@ -115,11 +129,13 @@ from .job_state import JobState
 from .job_state_status import JobStateStatus
 from .key_scopes import KeyScopes
 from .list_datasets_response_200 import ListDatasetsResponse200
+from .list_exchange_listings_segment import ListExchangeListingsSegment
 from .list_strategies_response_200 import ListStrategiesResponse200
 from .live_attachment import LiveAttachment
 from .live_attachment_accepted import LiveAttachmentAccepted
 from .live_attachment_accepted_state import LiveAttachmentAcceptedState
 from .live_attachment_data import LiveAttachmentData
+from .live_attachment_signals import LiveAttachmentSignals
 from .live_attachment_transition import LiveAttachmentTransition
 from .live_command_result import LiveCommandResult
 from .live_connection_token import LiveConnectionToken
@@ -132,19 +148,53 @@ from .live_list_response import LiveListResponse
 from .live_paper import LivePaper
 from .live_paper_account import LivePaperAccount
 from .live_paper_account_equity_kind import LivePaperAccountEquityKind
+from .live_paper_account_list import LivePaperAccountList
+from .live_paper_account_list_links import LivePaperAccountListLinks
 from .live_paper_config import LivePaperConfig
 from .live_paper_config_accounts import LivePaperConfigAccounts
 from .live_paper_config_fee_leg import LivePaperConfigFeeLeg
 from .live_paper_config_output import LivePaperConfigOutput
+from .live_paper_curves_across_runs import LivePaperCurvesAcrossRuns
+from .live_paper_curves_across_runs_curves_item import LivePaperCurvesAcrossRunsCurvesItem
+from .live_paper_curves_across_runs_group_by import LivePaperCurvesAcrossRunsGroupBy
+from .live_paper_curves_across_runs_interval import LivePaperCurvesAcrossRunsInterval
+from .live_paper_curves_across_runs_links import LivePaperCurvesAcrossRunsLinks
 from .live_paper_equity_curve import LivePaperEquityCurve
 from .live_paper_equity_curve_links import LivePaperEquityCurveLinks
 from .live_paper_equity_curve_links_next import LivePaperEquityCurveLinksNext
 from .live_paper_equity_curve_measure import LivePaperEquityCurveMeasure
+from .live_paper_equity_curves import LivePaperEquityCurves
 from .live_paper_instrument import LivePaperInstrument
+from .live_paper_instrument_item import LivePaperInstrumentItem
+from .live_paper_instrument_item_account import LivePaperInstrumentItemAccount
+from .live_paper_instrument_item_open_position import LivePaperInstrumentItemOpenPosition
+from .live_paper_instrument_item_return_basis import LivePaperInstrumentItemReturnBasis
+from .live_paper_instrument_list import LivePaperInstrumentList
+from .live_paper_instrument_list_account_mode import LivePaperInstrumentListAccountMode
+from .live_paper_instrument_list_links import LivePaperInstrumentListLinks
 from .live_paper_instrument_open_position import LivePaperInstrumentOpenPosition
 from .live_paper_kpi import LivePaperKpi
+from .live_paper_pnl import LivePaperPnl
+from .live_paper_pnl_bucket import LivePaperPnlBucket
+from .live_paper_pnl_interval import LivePaperPnlInterval
 from .live_paper_position import LivePaperPosition
+from .live_paper_run_account import LivePaperRunAccount
+from .live_paper_run_account_account_mode import LivePaperRunAccountAccountMode
+from .live_paper_run_account_equity_kind import LivePaperRunAccountEquityKind
+from .live_paper_runs_summary import LivePaperRunsSummary
+from .live_paper_runs_summary_group_by import LivePaperRunsSummaryGroupBy
+from .live_paper_runs_summary_groups_item import LivePaperRunsSummaryGroupsItem
+from .live_paper_runs_summary_groups_item_account_mode import LivePaperRunsSummaryGroupsItemAccountMode
+from .live_paper_runs_summary_instruments_item import LivePaperRunsSummaryInstrumentsItem
+from .live_paper_runs_summary_links import LivePaperRunsSummaryLinks
 from .live_paper_stage import LivePaperStage
+from .live_paper_summary import LivePaperSummary
+from .live_paper_summary_account_mode import LivePaperSummaryAccountMode
+from .live_paper_summary_stage import LivePaperSummaryStage
+from .live_paper_total import LivePaperTotal
+from .live_paper_total_equity_kind import LivePaperTotalEquityKind
+from .live_paper_window import LivePaperWindow
+from .live_paper_windows import LivePaperWindows
 from .live_params_update_result import LiveParamsUpdateResult
 from .live_run import LiveRun
 from .live_run_compact import LiveRunCompact
@@ -153,6 +203,8 @@ from .live_run_compact_visibility import LiveRunCompactVisibility
 from .live_run_desired import LiveRunDesired
 from .live_run_detail import LiveRunDetail
 from .live_run_gate import LiveRunGate
+from .live_run_paper_figure import LiveRunPaperFigure
+from .live_run_paper_figure_account_mode import LiveRunPaperFigureAccountMode
 from .live_run_params import LiveRunParams
 from .live_run_stage import LiveRunStage
 from .live_run_stats import LiveRunStats
@@ -170,6 +222,7 @@ from .live_signal_order_type_0 import LiveSignalOrderType0
 from .live_signal_page import LiveSignalPage
 from .live_signal_stage import LiveSignalStage
 from .live_signal_type import LiveSignalType
+from .live_signals_upload import LiveSignalsUpload
 from .live_source import LiveSource
 from .live_source_request import LiveSourceRequest
 from .live_source_request_type import LiveSourceRequestType
@@ -255,12 +308,16 @@ from .sweep_heatmap import SweepHeatmap
 from .sweep_heatmap_cell import SweepHeatmapCell
 from .sweep_marginal import SweepMarginal
 from .sweep_marginal_point import SweepMarginalPoint
+from .sweep_offset_attach import SweepOffsetAttach
+from .sweep_offset_row import SweepOffsetRow
 from .sweep_progress import SweepProgress
 from .sweep_run_row import SweepRunRow
 from .sweep_run_row_params import SweepRunRowParams
+from .sweep_run_row_refused_orders_item import SweepRunRowRefusedOrdersItem
 from .sweep_sensitivity import SweepSensitivity
 from .sweep_sensitivity_objective import SweepSensitivityObjective
 from .sweep_sensitivity_status import SweepSensitivityStatus
+from .sweep_sensitivity_view import SweepSensitivityView
 from .sweep_spec_request import SweepSpecRequest
 from .sweep_spec_request_objective import SweepSpecRequestObjective
 from .sweep_spec_request_params import SweepSpecRequestParams
@@ -360,6 +417,11 @@ __all__ = (
     "ErrorNextCallBody",
     "ErrorNextCallMethod",
     "Exchange",
+    "ExchangeListingEvent",
+    "ExchangeListingEventKind",
+    "ExchangeListingEventOrigin",
+    "ExchangeListingEventSegment",
+    "ExchangeListingPage",
     "ExchangeVenueType",
     "ExecuteBacktestBody",
     "ExecuteBacktestBodyParams",
@@ -370,9 +432,18 @@ __all__ = (
     "ExecuteSweepResultOrder",
     "ExecuteSweepResultRanking",
     "ExecuteSweepResultStatus",
+    "ExecuteSweepResultView",
+    "ExecutionEmulator",
+    "ExecutionEmulatorParams",
     "FinalizeDatasetUploadResponse202",
     "GetBacktestResultResponse202",
+    "GetLivePaperCurvesAcrossRunsGroupBy",
+    "GetLivePaperCurvesAcrossRunsInterval",
+    "GetLivePaperRunsSummaryGroupBy",
     "GetLiveRunPaperEquityMeasure",
+    "GetLiveRunPaperInstrumentsOrder",
+    "GetLiveRunPaperInstrumentsSort",
+    "GetLiveRunPaperPnlInterval",
     "GetLiveRunSignalsOrder",
     "GetStrategyCodeResponse200",
     "GetSweepResultObjective",
@@ -393,11 +464,13 @@ __all__ = (
     "JobStateStatus",
     "KeyScopes",
     "ListDatasetsResponse200",
+    "ListExchangeListingsSegment",
     "ListStrategiesResponse200",
     "LiveAttachment",
     "LiveAttachmentAccepted",
     "LiveAttachmentAcceptedState",
     "LiveAttachmentData",
+    "LiveAttachmentSignals",
     "LiveAttachmentTransition",
     "LiveCommandResult",
     "LiveConnectionToken",
@@ -410,19 +483,53 @@ __all__ = (
     "LivePaper",
     "LivePaperAccount",
     "LivePaperAccountEquityKind",
+    "LivePaperAccountList",
+    "LivePaperAccountListLinks",
     "LivePaperConfig",
     "LivePaperConfigAccounts",
     "LivePaperConfigFeeLeg",
     "LivePaperConfigOutput",
+    "LivePaperCurvesAcrossRuns",
+    "LivePaperCurvesAcrossRunsCurvesItem",
+    "LivePaperCurvesAcrossRunsGroupBy",
+    "LivePaperCurvesAcrossRunsInterval",
+    "LivePaperCurvesAcrossRunsLinks",
     "LivePaperEquityCurve",
     "LivePaperEquityCurveLinks",
     "LivePaperEquityCurveLinksNext",
     "LivePaperEquityCurveMeasure",
+    "LivePaperEquityCurves",
     "LivePaperInstrument",
+    "LivePaperInstrumentItem",
+    "LivePaperInstrumentItemAccount",
+    "LivePaperInstrumentItemOpenPosition",
+    "LivePaperInstrumentItemReturnBasis",
+    "LivePaperInstrumentList",
+    "LivePaperInstrumentListAccountMode",
+    "LivePaperInstrumentListLinks",
     "LivePaperInstrumentOpenPosition",
     "LivePaperKpi",
+    "LivePaperPnl",
+    "LivePaperPnlBucket",
+    "LivePaperPnlInterval",
     "LivePaperPosition",
+    "LivePaperRunAccount",
+    "LivePaperRunAccountAccountMode",
+    "LivePaperRunAccountEquityKind",
+    "LivePaperRunsSummary",
+    "LivePaperRunsSummaryGroupBy",
+    "LivePaperRunsSummaryGroupsItem",
+    "LivePaperRunsSummaryGroupsItemAccountMode",
+    "LivePaperRunsSummaryInstrumentsItem",
+    "LivePaperRunsSummaryLinks",
     "LivePaperStage",
+    "LivePaperSummary",
+    "LivePaperSummaryAccountMode",
+    "LivePaperSummaryStage",
+    "LivePaperTotal",
+    "LivePaperTotalEquityKind",
+    "LivePaperWindow",
+    "LivePaperWindows",
     "LiveParamsUpdateResult",
     "LiveRun",
     "LiveRunCompact",
@@ -431,6 +538,8 @@ __all__ = (
     "LiveRunDesired",
     "LiveRunDetail",
     "LiveRunGate",
+    "LiveRunPaperFigure",
+    "LiveRunPaperFigureAccountMode",
     "LiveRunParams",
     "LiveRunStage",
     "LiveRunStats",
@@ -447,6 +556,7 @@ __all__ = (
     "LiveSignalOrderType0",
     "LiveSignalPage",
     "LiveSignalStage",
+    "LiveSignalsUpload",
     "LiveSignalType",
     "LiveSource",
     "LiveSourceRequest",
@@ -533,12 +643,16 @@ __all__ = (
     "SweepHeatmapCell",
     "SweepMarginal",
     "SweepMarginalPoint",
+    "SweepOffsetAttach",
+    "SweepOffsetRow",
     "SweepProgress",
     "SweepRunRow",
     "SweepRunRowParams",
+    "SweepRunRowRefusedOrdersItem",
     "SweepSensitivity",
     "SweepSensitivityObjective",
     "SweepSensitivityStatus",
+    "SweepSensitivityView",
     "SweepSpecRequest",
     "SweepSpecRequestObjective",
     "SweepSpecRequestParams",

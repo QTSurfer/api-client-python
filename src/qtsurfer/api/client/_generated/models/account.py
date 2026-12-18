@@ -81,6 +81,13 @@ class Account:
             max_collections (int | Unset): Maximum number of dataset collections your plan lets you keep. A new one past it
                 is refused with `429` and `reason: PLAN_LIMIT`. The largest whole number means no limit of the plan; the
                 platform's own limit still applies. The Datasets guide, "Collections by plan", lists them. Example: 2.
+            listing_delay_seconds (int | Unset): How old, in seconds, an exchange listing event has to be before your plan
+                shows it in `GET /listings/{exchangeId}`. `0` shows an event at once. It depends on your plan and may change.
+                See the **[exchange listings guide](https://github.com/QTSurfer/qtsurfer-
+                api/blob/main/docs/exchange_listings.md)**. Example: 3600.
+            max_live_instruments_per_run (int | Unset): Maximum number of instruments one live run may read at once on your
+                plan. Starting or attaching past it is refused, with a message that names the number. Absent when your plan sets
+                no cap.
     """
 
     user_id: str
@@ -100,6 +107,8 @@ class Account:
     max_cex_history_days: int | Unset = UNSET
     max_cex_import_instruments_per_month: int | Unset = UNSET
     max_collections: int | Unset = UNSET
+    listing_delay_seconds: int | Unset = UNSET
+    max_live_instruments_per_run: int | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -143,6 +152,10 @@ class Account:
 
         max_collections = self.max_collections
 
+        listing_delay_seconds = self.listing_delay_seconds
+
+        max_live_instruments_per_run = self.max_live_instruments_per_run
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -170,6 +183,10 @@ class Account:
             field_dict["maxCexImportInstrumentsPerMonth"] = max_cex_import_instruments_per_month
         if max_collections is not UNSET:
             field_dict["maxCollections"] = max_collections
+        if listing_delay_seconds is not UNSET:
+            field_dict["listingDelaySeconds"] = listing_delay_seconds
+        if max_live_instruments_per_run is not UNSET:
+            field_dict["maxLiveInstrumentsPerRun"] = max_live_instruments_per_run
 
         return field_dict
 
@@ -228,6 +245,10 @@ class Account:
 
         max_collections = d.pop("maxCollections", UNSET)
 
+        listing_delay_seconds = d.pop("listingDelaySeconds", UNSET)
+
+        max_live_instruments_per_run = d.pop("maxLiveInstrumentsPerRun", UNSET)
+
         account = cls(
             user_id=user_id,
             tier=tier,
@@ -246,6 +267,8 @@ class Account:
             max_cex_history_days=max_cex_history_days,
             max_cex_import_instruments_per_month=max_cex_import_instruments_per_month,
             max_collections=max_collections,
+            listing_delay_seconds=listing_delay_seconds,
+            max_live_instruments_per_run=max_live_instruments_per_run,
         )
 
         account.additional_properties = d

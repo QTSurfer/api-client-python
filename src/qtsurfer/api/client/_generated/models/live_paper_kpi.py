@@ -27,6 +27,18 @@ class LivePaperKpi:
         cagr (float | None | Unset): Ratio (0.15 for 15%).
         max_drawdown (float | Unset):
         max_drawdown_percent (float | Unset): Percent (0-100 scale).
+        gross_profit (float | Unset): Sum of the PnL of the winning trades (PnL above zero), in the output currency.
+        gross_loss (float | Unset): Sum of the PnL of every other trade, as a positive amount. A trade of zero counts as
+            a loss of nothing.
+        average_win (float | Unset): `grossProfit` over the winning trades. Absent when no trade won.
+        average_loss (float | Unset): `grossLoss` over the losing trades, trades of zero included. Absent when no trade
+            lost.
+        payoff_ratio (float | Unset): `averageWin` over `averageLoss`. Absent when either is absent or `grossLoss` is 0.
+        profit_factor (float | Unset): `grossProfit` over `grossLoss`; 0 when every trade lost. Absent when `grossLoss`
+            is 0 (nothing was lost).
+        expectancy (float | Unset): Average PnL per trade: `grossProfit` minus `grossLoss`, over the trades. Absent when
+            there is no trade.
+        recovery_factor (float | Unset): `pnlTotal` over `maxDrawdown`. Absent when the equity never fell.
     """
 
     total_trades: int | Unset = UNSET
@@ -40,6 +52,14 @@ class LivePaperKpi:
     cagr: float | None | Unset = UNSET
     max_drawdown: float | Unset = UNSET
     max_drawdown_percent: float | Unset = UNSET
+    gross_profit: float | Unset = UNSET
+    gross_loss: float | Unset = UNSET
+    average_win: float | Unset = UNSET
+    average_loss: float | Unset = UNSET
+    payoff_ratio: float | Unset = UNSET
+    profit_factor: float | Unset = UNSET
+    expectancy: float | Unset = UNSET
+    recovery_factor: float | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -77,6 +97,22 @@ class LivePaperKpi:
 
         max_drawdown_percent = self.max_drawdown_percent
 
+        gross_profit = self.gross_profit
+
+        gross_loss = self.gross_loss
+
+        average_win = self.average_win
+
+        average_loss = self.average_loss
+
+        payoff_ratio = self.payoff_ratio
+
+        profit_factor = self.profit_factor
+
+        expectancy = self.expectancy
+
+        recovery_factor = self.recovery_factor
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update({})
@@ -102,6 +138,22 @@ class LivePaperKpi:
             field_dict["maxDrawdown"] = max_drawdown
         if max_drawdown_percent is not UNSET:
             field_dict["maxDrawdownPercent"] = max_drawdown_percent
+        if gross_profit is not UNSET:
+            field_dict["grossProfit"] = gross_profit
+        if gross_loss is not UNSET:
+            field_dict["grossLoss"] = gross_loss
+        if average_win is not UNSET:
+            field_dict["averageWin"] = average_win
+        if average_loss is not UNSET:
+            field_dict["averageLoss"] = average_loss
+        if payoff_ratio is not UNSET:
+            field_dict["payoffRatio"] = payoff_ratio
+        if profit_factor is not UNSET:
+            field_dict["profitFactor"] = profit_factor
+        if expectancy is not UNSET:
+            field_dict["expectancy"] = expectancy
+        if recovery_factor is not UNSET:
+            field_dict["recoveryFactor"] = recovery_factor
 
         return field_dict
 
@@ -151,6 +203,22 @@ class LivePaperKpi:
 
         max_drawdown_percent = d.pop("maxDrawdownPercent", UNSET)
 
+        gross_profit = d.pop("grossProfit", UNSET)
+
+        gross_loss = d.pop("grossLoss", UNSET)
+
+        average_win = d.pop("averageWin", UNSET)
+
+        average_loss = d.pop("averageLoss", UNSET)
+
+        payoff_ratio = d.pop("payoffRatio", UNSET)
+
+        profit_factor = d.pop("profitFactor", UNSET)
+
+        expectancy = d.pop("expectancy", UNSET)
+
+        recovery_factor = d.pop("recoveryFactor", UNSET)
+
         live_paper_kpi = cls(
             total_trades=total_trades,
             win_count=win_count,
@@ -163,6 +231,14 @@ class LivePaperKpi:
             cagr=cagr,
             max_drawdown=max_drawdown,
             max_drawdown_percent=max_drawdown_percent,
+            gross_profit=gross_profit,
+            gross_loss=gross_loss,
+            average_win=average_win,
+            average_loss=average_loss,
+            payoff_ratio=payoff_ratio,
+            profit_factor=profit_factor,
+            expectancy=expectancy,
+            recovery_factor=recovery_factor,
         )
 
         live_paper_kpi.additional_properties = d

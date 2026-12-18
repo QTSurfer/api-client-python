@@ -25,6 +25,7 @@ def _get_kwargs(
     objective: GetSweepResultObjective | Unset = UNSET,
     order: GetSweepResultOrder | Unset = GetSweepResultOrder.RANKED,
     ranking: GetSweepResultRanking | Unset = GetSweepResultRanking.PLATEAU,
+    offset: str | Unset = UNSET,
 ) -> dict[str, Any]:
 
     params: dict[str, Any] = {}
@@ -46,6 +47,8 @@ def _get_kwargs(
         json_ranking = ranking.value
 
     params["ranking"] = json_ranking
+
+    params["offset"] = offset
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
@@ -70,6 +73,11 @@ def _parse_response(
         response_200 = ExecuteSweepResult.from_dict(response.json())
 
         return response_200
+
+    if response.status_code == 400:
+        response_400 = ResponseError.from_dict(response.json())
+
+        return response_400
 
     if response.status_code == 403:
         response_403 = InsufficientScopeError.from_dict(response.json())
@@ -108,6 +116,7 @@ def sync_detailed(
     objective: GetSweepResultObjective | Unset = UNSET,
     order: GetSweepResultOrder | Unset = GetSweepResultOrder.RANKED,
     ranking: GetSweepResultRanking | Unset = GetSweepResultRanking.PLATEAU,
+    offset: str | Unset = UNSET,
 ) -> Response[ExecuteSweepResult | InsufficientScopeError | ResponseError]:
     """Get sweep progress and results
 
@@ -139,6 +148,20 @@ def sync_detailed(
     layering a certification computed over F observations on top of them would overstate what
     was measured.
 
+    A sweep submitted with `offsets` ranks parameter vectors, not runs, and the `view` field on
+    the response says which view it is. The default, `robust`, has one leaderboard entry per
+    vector. The entry's own fields are the vector's **worst offset**: the offset where it scored
+    worst on the objective, which for `maxdd` is the one with the highest drawdown. `byOffset`
+    holds its row at every offset. A vector that holds up at one attach and breaks at another is
+    read at the one where it breaks. Entries come in three groups, each ordered by `ranking` over
+    the worst-offset rows: vectors finished at every offset, then vectors still missing an
+    offset (`complete: false`), then vectors with an aborted run at any offset. A value that is
+    not a number counts as the worst. `aborted` and `belowTradeFloor` on an entry are `true`
+    when any of its offsets has them. `leaderboardSize` and `truncated` count vectors. Pass
+    `offset` to read the sweep at one of its offsets alone (`view: offset`), as a sweep
+    submitted with only that `offset` reads. `order=natural` stays flat: one row per run in
+    `runIx` order, each row carrying its `offset`.
+
     Args:
         exchange_id (str):  Example: binance.
         type_ (DataSourceType): Managed exchange data sources available for backtesting.
@@ -159,6 +182,7 @@ def sync_detailed(
         objective (GetSweepResultObjective | Unset):
         order (GetSweepResultOrder | Unset):  Default: GetSweepResultOrder.RANKED.
         ranking (GetSweepResultRanking | Unset):  Default: GetSweepResultRanking.PLATEAU.
+        offset (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -176,6 +200,7 @@ def sync_detailed(
         objective=objective,
         order=order,
         ranking=ranking,
+        offset=offset,
     )
 
     response = client.get_httpx_client().request(
@@ -195,6 +220,7 @@ def sync(
     objective: GetSweepResultObjective | Unset = UNSET,
     order: GetSweepResultOrder | Unset = GetSweepResultOrder.RANKED,
     ranking: GetSweepResultRanking | Unset = GetSweepResultRanking.PLATEAU,
+    offset: str | Unset = UNSET,
 ) -> ExecuteSweepResult | InsufficientScopeError | ResponseError | None:
     """Get sweep progress and results
 
@@ -226,6 +252,20 @@ def sync(
     layering a certification computed over F observations on top of them would overstate what
     was measured.
 
+    A sweep submitted with `offsets` ranks parameter vectors, not runs, and the `view` field on
+    the response says which view it is. The default, `robust`, has one leaderboard entry per
+    vector. The entry's own fields are the vector's **worst offset**: the offset where it scored
+    worst on the objective, which for `maxdd` is the one with the highest drawdown. `byOffset`
+    holds its row at every offset. A vector that holds up at one attach and breaks at another is
+    read at the one where it breaks. Entries come in three groups, each ordered by `ranking` over
+    the worst-offset rows: vectors finished at every offset, then vectors still missing an
+    offset (`complete: false`), then vectors with an aborted run at any offset. A value that is
+    not a number counts as the worst. `aborted` and `belowTradeFloor` on an entry are `true`
+    when any of its offsets has them. `leaderboardSize` and `truncated` count vectors. Pass
+    `offset` to read the sweep at one of its offsets alone (`view: offset`), as a sweep
+    submitted with only that `offset` reads. `order=natural` stays flat: one row per run in
+    `runIx` order, each row carrying its `offset`.
+
     Args:
         exchange_id (str):  Example: binance.
         type_ (DataSourceType): Managed exchange data sources available for backtesting.
@@ -246,6 +286,7 @@ def sync(
         objective (GetSweepResultObjective | Unset):
         order (GetSweepResultOrder | Unset):  Default: GetSweepResultOrder.RANKED.
         ranking (GetSweepResultRanking | Unset):  Default: GetSweepResultRanking.PLATEAU.
+        offset (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -264,6 +305,7 @@ def sync(
         objective=objective,
         order=order,
         ranking=ranking,
+        offset=offset,
     ).parsed
 
 
@@ -277,6 +319,7 @@ async def asyncio_detailed(
     objective: GetSweepResultObjective | Unset = UNSET,
     order: GetSweepResultOrder | Unset = GetSweepResultOrder.RANKED,
     ranking: GetSweepResultRanking | Unset = GetSweepResultRanking.PLATEAU,
+    offset: str | Unset = UNSET,
 ) -> Response[ExecuteSweepResult | InsufficientScopeError | ResponseError]:
     """Get sweep progress and results
 
@@ -308,6 +351,20 @@ async def asyncio_detailed(
     layering a certification computed over F observations on top of them would overstate what
     was measured.
 
+    A sweep submitted with `offsets` ranks parameter vectors, not runs, and the `view` field on
+    the response says which view it is. The default, `robust`, has one leaderboard entry per
+    vector. The entry's own fields are the vector's **worst offset**: the offset where it scored
+    worst on the objective, which for `maxdd` is the one with the highest drawdown. `byOffset`
+    holds its row at every offset. A vector that holds up at one attach and breaks at another is
+    read at the one where it breaks. Entries come in three groups, each ordered by `ranking` over
+    the worst-offset rows: vectors finished at every offset, then vectors still missing an
+    offset (`complete: false`), then vectors with an aborted run at any offset. A value that is
+    not a number counts as the worst. `aborted` and `belowTradeFloor` on an entry are `true`
+    when any of its offsets has them. `leaderboardSize` and `truncated` count vectors. Pass
+    `offset` to read the sweep at one of its offsets alone (`view: offset`), as a sweep
+    submitted with only that `offset` reads. `order=natural` stays flat: one row per run in
+    `runIx` order, each row carrying its `offset`.
+
     Args:
         exchange_id (str):  Example: binance.
         type_ (DataSourceType): Managed exchange data sources available for backtesting.
@@ -328,6 +385,7 @@ async def asyncio_detailed(
         objective (GetSweepResultObjective | Unset):
         order (GetSweepResultOrder | Unset):  Default: GetSweepResultOrder.RANKED.
         ranking (GetSweepResultRanking | Unset):  Default: GetSweepResultRanking.PLATEAU.
+        offset (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -345,6 +403,7 @@ async def asyncio_detailed(
         objective=objective,
         order=order,
         ranking=ranking,
+        offset=offset,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)
@@ -362,6 +421,7 @@ async def asyncio(
     objective: GetSweepResultObjective | Unset = UNSET,
     order: GetSweepResultOrder | Unset = GetSweepResultOrder.RANKED,
     ranking: GetSweepResultRanking | Unset = GetSweepResultRanking.PLATEAU,
+    offset: str | Unset = UNSET,
 ) -> ExecuteSweepResult | InsufficientScopeError | ResponseError | None:
     """Get sweep progress and results
 
@@ -393,6 +453,20 @@ async def asyncio(
     layering a certification computed over F observations on top of them would overstate what
     was measured.
 
+    A sweep submitted with `offsets` ranks parameter vectors, not runs, and the `view` field on
+    the response says which view it is. The default, `robust`, has one leaderboard entry per
+    vector. The entry's own fields are the vector's **worst offset**: the offset where it scored
+    worst on the objective, which for `maxdd` is the one with the highest drawdown. `byOffset`
+    holds its row at every offset. A vector that holds up at one attach and breaks at another is
+    read at the one where it breaks. Entries come in three groups, each ordered by `ranking` over
+    the worst-offset rows: vectors finished at every offset, then vectors still missing an
+    offset (`complete: false`), then vectors with an aborted run at any offset. A value that is
+    not a number counts as the worst. `aborted` and `belowTradeFloor` on an entry are `true`
+    when any of its offsets has them. `leaderboardSize` and `truncated` count vectors. Pass
+    `offset` to read the sweep at one of its offsets alone (`view: offset`), as a sweep
+    submitted with only that `offset` reads. `order=natural` stays flat: one row per run in
+    `runIx` order, each row carrying its `offset`.
+
     Args:
         exchange_id (str):  Example: binance.
         type_ (DataSourceType): Managed exchange data sources available for backtesting.
@@ -413,6 +487,7 @@ async def asyncio(
         objective (GetSweepResultObjective | Unset):
         order (GetSweepResultOrder | Unset):  Default: GetSweepResultOrder.RANKED.
         ranking (GetSweepResultRanking | Unset):  Default: GetSweepResultRanking.PLATEAU.
+        offset (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -432,5 +507,6 @@ async def asyncio(
             objective=objective,
             order=order,
             ranking=ranking,
+            offset=offset,
         )
     ).parsed

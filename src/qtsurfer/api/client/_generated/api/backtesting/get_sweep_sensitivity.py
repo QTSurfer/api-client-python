@@ -21,6 +21,7 @@ def _get_kwargs(
     sweep_id: str,
     *,
     objective: GetSweepSensitivityObjective | Unset = UNSET,
+    offset: str | Unset = UNSET,
 ) -> dict[str, Any]:
 
     params: dict[str, Any] = {}
@@ -30,6 +31,8 @@ def _get_kwargs(
         json_objective = objective.value
 
     params["objective"] = json_objective
+
+    params["offset"] = offset
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
@@ -54,6 +57,11 @@ def _parse_response(
         response_200 = SweepSensitivity.from_dict(response.json())
 
         return response_200
+
+    if response.status_code == 400:
+        response_400 = ResponseError.from_dict(response.json())
+
+        return response_400
 
     if response.status_code == 403:
         response_403 = InsufficientScopeError.from_dict(response.json())
@@ -90,6 +98,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient,
     objective: GetSweepSensitivityObjective | Unset = UNSET,
+    offset: str | Unset = UNSET,
 ) -> Response[InsufficientScopeError | ResponseError | SweepSensitivity]:
     """Get sweep sensitivity surfaces
 
@@ -116,6 +125,11 @@ def sync_detailed(
     two-dimensional half is quadratic in the axis count (N axes give N(N-1)/2 surfaces, each
     the product of two axes' value counts) and is not wanted on the poll that drives progress.
 
+    On a sweep submitted with `offsets`, `offset` reads the surfaces at that one offset. Without
+    it each parameter vector counts once, at its worst offset among the ones finished so far,
+    and a vector with an aborted run at any offset is left out, as an aborted run is. The
+    response says which in `view` and `offset`.
+
     Args:
         exchange_id (str):  Example: binance.
         type_ (DataSourceType): Managed exchange data sources available for backtesting.
@@ -134,6 +148,7 @@ def sync_detailed(
         request_id (str):
         sweep_id (str):
         objective (GetSweepSensitivityObjective | Unset):
+        offset (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -149,6 +164,7 @@ def sync_detailed(
         request_id=request_id,
         sweep_id=sweep_id,
         objective=objective,
+        offset=offset,
     )
 
     response = client.get_httpx_client().request(
@@ -166,6 +182,7 @@ def sync(
     *,
     client: AuthenticatedClient,
     objective: GetSweepSensitivityObjective | Unset = UNSET,
+    offset: str | Unset = UNSET,
 ) -> InsufficientScopeError | ResponseError | SweepSensitivity | None:
     """Get sweep sensitivity surfaces
 
@@ -192,6 +209,11 @@ def sync(
     two-dimensional half is quadratic in the axis count (N axes give N(N-1)/2 surfaces, each
     the product of two axes' value counts) and is not wanted on the poll that drives progress.
 
+    On a sweep submitted with `offsets`, `offset` reads the surfaces at that one offset. Without
+    it each parameter vector counts once, at its worst offset among the ones finished so far,
+    and a vector with an aborted run at any offset is left out, as an aborted run is. The
+    response says which in `view` and `offset`.
+
     Args:
         exchange_id (str):  Example: binance.
         type_ (DataSourceType): Managed exchange data sources available for backtesting.
@@ -210,6 +232,7 @@ def sync(
         request_id (str):
         sweep_id (str):
         objective (GetSweepSensitivityObjective | Unset):
+        offset (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -226,6 +249,7 @@ def sync(
         sweep_id=sweep_id,
         client=client,
         objective=objective,
+        offset=offset,
     ).parsed
 
 
@@ -237,6 +261,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient,
     objective: GetSweepSensitivityObjective | Unset = UNSET,
+    offset: str | Unset = UNSET,
 ) -> Response[InsufficientScopeError | ResponseError | SweepSensitivity]:
     """Get sweep sensitivity surfaces
 
@@ -263,6 +288,11 @@ async def asyncio_detailed(
     two-dimensional half is quadratic in the axis count (N axes give N(N-1)/2 surfaces, each
     the product of two axes' value counts) and is not wanted on the poll that drives progress.
 
+    On a sweep submitted with `offsets`, `offset` reads the surfaces at that one offset. Without
+    it each parameter vector counts once, at its worst offset among the ones finished so far,
+    and a vector with an aborted run at any offset is left out, as an aborted run is. The
+    response says which in `view` and `offset`.
+
     Args:
         exchange_id (str):  Example: binance.
         type_ (DataSourceType): Managed exchange data sources available for backtesting.
@@ -281,6 +311,7 @@ async def asyncio_detailed(
         request_id (str):
         sweep_id (str):
         objective (GetSweepSensitivityObjective | Unset):
+        offset (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -296,6 +327,7 @@ async def asyncio_detailed(
         request_id=request_id,
         sweep_id=sweep_id,
         objective=objective,
+        offset=offset,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)
@@ -311,6 +343,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient,
     objective: GetSweepSensitivityObjective | Unset = UNSET,
+    offset: str | Unset = UNSET,
 ) -> InsufficientScopeError | ResponseError | SweepSensitivity | None:
     """Get sweep sensitivity surfaces
 
@@ -337,6 +370,11 @@ async def asyncio(
     two-dimensional half is quadratic in the axis count (N axes give N(N-1)/2 surfaces, each
     the product of two axes' value counts) and is not wanted on the poll that drives progress.
 
+    On a sweep submitted with `offsets`, `offset` reads the surfaces at that one offset. Without
+    it each parameter vector counts once, at its worst offset among the ones finished so far,
+    and a vector with an aborted run at any offset is left out, as an aborted run is. The
+    response says which in `view` and `offset`.
+
     Args:
         exchange_id (str):  Example: binance.
         type_ (DataSourceType): Managed exchange data sources available for backtesting.
@@ -355,6 +393,7 @@ async def asyncio(
         request_id (str):
         sweep_id (str):
         objective (GetSweepSensitivityObjective | Unset):
+        offset (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -372,5 +411,6 @@ async def asyncio(
             sweep_id=sweep_id,
             client=client,
             objective=objective,
+            offset=offset,
         )
     ).parsed

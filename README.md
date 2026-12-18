@@ -153,6 +153,7 @@ Each generated endpoint module exposes four entrypoints:
 | `api.exchange` | `list_exchanges` | `GET /exchanges` |
 | `api.exchange` | `list_instruments` | `GET /exchange/{exchangeId}/instruments` (default `spot` segment) |
 | `api.exchange` | `list_segment_instruments` | `GET /exchange/{exchangeId}/{segment}/instruments` |
+| `api.exchange` | `list_exchange_listings` | `GET /listings/{exchangeId}` |
 | `api.exchange` | `download_tickers` | `GET /exchange/{exchangeId}/tickers/{base}/{quote}` |
 | `api.exchange` | `download_klines` | `GET /exchange/{exchangeId}/klines/{base}/{quote}` |
 | `api.strategy` | `get_strategy` | `GET /strategy/{strategyId}` |
@@ -198,9 +199,17 @@ Each generated endpoint module exposes four entrypoints:
 | `api.live_execution` | `list_live_run_trades` | `GET /live/{runId}/trades` |
 | `api.live_execution` | `get_live_run_paper` | `GET /live/{runId}/paper` — read simulated account snapshots |
 | `api.live_execution` | `get_live_run_paper_equity` | `GET /live/{runId}/paper/equity` — page simulated equity history |
+| `api.live_execution` | `get_live_run_paper_summary` | `GET /live/{runId}/paper/summary` |
+| `api.live_execution` | `get_live_run_paper_pnl` | `GET /live/{runId}/paper/pnl` |
+| `api.live_execution` | `get_live_run_paper_instruments` | `GET /live/{runId}/paper/instruments` |
+| `api.live_execution` | `get_live_paper_runs_summary` | `GET /live/paper/summary` |
+| `api.live_execution` | `get_live_paper_curves_across_runs` | `GET /live/paper/equity` |
+| `api.live_execution` | `get_live_paper_accounts` | `GET /live/paper/accounts` |
+| `api.live_execution` | `get_live_attachment_signals` | `GET /live/{runId}/attachments/{attachmentId}/signals` |
+| `api.live_execution` | `delete_live_attachment_signals` | `DELETE /live/{runId}/attachments/{attachmentId}/signals` |
 | `api.live_execution` | `mint_live_connection_token` | `POST /live/token` |
 
-Forty-nine of the spec's fifty operations, all reachable through `qtsurfer.api.client.api`
+Eighty-nine of the spec's ninety operations, all reachable through `qtsurfer.api.client.api`
 as listed. The exception is `compileStrategy` (`POST /strategy`), whose `text/plain` request body
 openapi-python-client does not support, so no module is generated for it — call it through the
 underlying `httpx` client.
@@ -313,7 +322,10 @@ position marks, and total PnL when marks are available. `get_live_run_paper_equi
 shared equity-curve shape with its `meta` and `gaps`; select an account by `currency` (or by
 `instrument` for instrument accounts), and an instrument's `realisedPnl` or `totalPnl` curve with
 `instrument` and `measure`. The endpoint also supports `out_mode`, `resample`, `differential`,
-`since_ms`, `limit`, and `cursor`.
+`since_ms`, `limit`, and `cursor`. With `instruments="BTC/USDT,ETH/USDT"`, use
+`limit=UNSET` (import it from `qtsurfer.api.client.types`) and omit `cursor` to read several
+unpaginable curves in one `LivePaperEquityCurves` response. Use a paper endpoint's
+`sync_detailed` with `if_none_match` to handle a bodyless `304` and inspect the `ETag`.
 
 `send_live_command` requires the run owner and a strategy that implements
 `CommandRequestHandler`. Commands are transient, are not persisted or replayed to replicas started

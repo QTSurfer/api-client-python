@@ -21,6 +21,8 @@ class SignalSubscriptionRun:
         warm_from (int):
         created_at_ms (int):
         resolve_instrument (bool | Unset):
+        dedupe_minutes (int | Unset): The feed's duplicate window in minutes, when it has one. See `dedupeMinutes` when
+            feeding a run.
     """
 
     run_id: str
@@ -28,6 +30,7 @@ class SignalSubscriptionRun:
     warm_from: int
     created_at_ms: int
     resolve_instrument: bool | Unset = UNSET
+    dedupe_minutes: int | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -41,6 +44,8 @@ class SignalSubscriptionRun:
 
         resolve_instrument = self.resolve_instrument
 
+        dedupe_minutes = self.dedupe_minutes
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -53,6 +58,8 @@ class SignalSubscriptionRun:
         )
         if resolve_instrument is not UNSET:
             field_dict["resolveInstrument"] = resolve_instrument
+        if dedupe_minutes is not UNSET:
+            field_dict["dedupeMinutes"] = dedupe_minutes
 
         return field_dict
 
@@ -69,12 +76,15 @@ class SignalSubscriptionRun:
 
         resolve_instrument = d.pop("resolveInstrument", UNSET)
 
+        dedupe_minutes = d.pop("dedupeMinutes", UNSET)
+
         signal_subscription_run = cls(
             run_id=run_id,
             type_=type_,
             warm_from=warm_from,
             created_at_ms=created_at_ms,
             resolve_instrument=resolve_instrument,
+            dedupe_minutes=dedupe_minutes,
         )
 
         signal_subscription_run.additional_properties = d

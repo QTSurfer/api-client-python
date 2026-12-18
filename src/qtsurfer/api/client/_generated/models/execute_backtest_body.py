@@ -54,6 +54,30 @@ class ExecuteBacktestBody:
             `backtestEnabled` or `backtestFakeExecution` — those configure the job rather
             than the strategy.
              Example: {'ema.fast.period': 9, 'ema.slow.period': 21, 'risk.pct': 0.5}.
+        offset (str | Unset): Attach the strategy late, as live attaches it when a notice arrives: when the notice
+            arrives. Either a duration after the first data point of the prepared range, or an ISO-8601
+            date-time.
+
+            The strategy sees nothing before the first data point at or after
+            `first data point + offset + attachDelay` (or `offset + attachDelay` for a date-time), and
+            its `onAttach` runs on that point, with its time as the clock. A bar is delivered whole: the
+            first bar is the first one that opens at or after that instant.
+
+            A duration is numbers each followed by a unit (`d`, `h`, `m`, `s`, `ms`), the units from
+            largest to smallest and each at most once, with no spaces: `500ms`, `1000s`, `90m`, `1h30m`,
+            `2d`; at most `30d`. A date-time with no zone is UTC; a date without a time is not taken.
+
+            A date-time is checked against the data the prepare covers, a dataset's own span included:
+            one before the data starts is `400`. A late attach that falls after the data ends is `400`
+            when the range shows it, and otherwise a failed run saying where the attach fell and where
+            the data ended.
+
+            Omit it, or send `0s`, to attach on the first data point. Two spellings of one value
+            (`90m`, `1h30m`) are the same request.
+        attach_delay (str | Unset): The time from the notice (`offset`) to the first data point the strategy sees: live,
+            what
+            it takes to attach a strategy after a notice. A duration as `offset` takes one: `0s`,
+            `500ms`, `2s`, `1m30s`. Adds to `offset`.
     """
 
     prepare_job_id: str
@@ -62,6 +86,8 @@ class ExecuteBacktestBody:
     equity_curve: EquityCurveOptions | Unset = UNSET
     base_config: SweepBaseConfig | Unset = UNSET
     params: ExecuteBacktestBodyParams | Unset = UNSET
+    offset: str | Unset = UNSET
+    attach_delay: str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -83,6 +109,10 @@ class ExecuteBacktestBody:
         if not isinstance(self.params, Unset):
             params = self.params.to_dict()
 
+        offset = self.offset
+
+        attach_delay = self.attach_delay
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -99,6 +129,10 @@ class ExecuteBacktestBody:
             field_dict["baseConfig"] = base_config
         if params is not UNSET:
             field_dict["params"] = params
+        if offset is not UNSET:
+            field_dict["offset"] = offset
+        if attach_delay is not UNSET:
+            field_dict["attachDelay"] = attach_delay
 
         return field_dict
 
@@ -136,6 +170,10 @@ class ExecuteBacktestBody:
         else:
             params = ExecuteBacktestBodyParams.from_dict(_params)
 
+        offset = d.pop("offset", UNSET)
+
+        attach_delay = d.pop("attachDelay", UNSET)
+
         execute_backtest_body = cls(
             prepare_job_id=prepare_job_id,
             strategy_id=strategy_id,
@@ -143,6 +181,8 @@ class ExecuteBacktestBody:
             equity_curve=equity_curve,
             base_config=base_config,
             params=params,
+            offset=offset,
+            attach_delay=attach_delay,
         )
 
         execute_backtest_body.additional_properties = d

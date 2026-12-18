@@ -25,7 +25,7 @@ class AccountUsage:
         Attributes:
             datasets_used (int): Active datasets counted — the same set `GET /account`'s `maxDatasets` limits. Example: 2.
             dataset_bytes_used (int): Combined bytes of every active dataset's current version. Example: 15728640.
-            signals_used (int): Recorded strategy-execution signal uploads. Example: 1.
+            signals_used (int): Recorded signal uploads, of strategy executions and of attachments of live runs. Example: 1.
             signal_bytes_used (int): Combined bytes of every recorded signal upload. Example: 524288.
             strategies_used (int): Registered strategies (see `GET /strategies`). Example: 4.
             strategy_bytes_used (int): Combined bytes of each registered strategy's source plus its latest compiled

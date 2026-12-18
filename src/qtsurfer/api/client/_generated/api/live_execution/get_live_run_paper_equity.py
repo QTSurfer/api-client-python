@@ -1,5 +1,5 @@
 from http import HTTPStatus
-from typing import Any
+from typing import Any, cast
 from urllib.parse import quote
 
 import httpx
@@ -10,6 +10,7 @@ from ...models.equity_curve_out_mode import EquityCurveOutMode
 from ...models.get_live_run_paper_equity_measure import GetLiveRunPaperEquityMeasure
 from ...models.insufficient_scope_error import InsufficientScopeError
 from ...models.live_paper_equity_curve import LivePaperEquityCurve
+from ...models.live_paper_equity_curves import LivePaperEquityCurves
 from ...models.response_error import ResponseError
 from ...types import UNSET, Response, Unset
 
@@ -18,6 +19,7 @@ def _get_kwargs(
     run_id: str,
     *,
     currency: str | Unset = UNSET,
+    instruments: str | Unset = UNSET,
     instrument: str | Unset = UNSET,
     measure: GetLiveRunPaperEquityMeasure | Unset = GetLiveRunPaperEquityMeasure.REALISEDPNL,
     since_ms: int | Unset = UNSET,
@@ -26,11 +28,17 @@ def _get_kwargs(
     differential: bool | Unset = False,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
+    if_none_match: str | Unset = UNSET,
 ) -> dict[str, Any]:
+    headers: dict[str, Any] = {}
+    if not isinstance(if_none_match, Unset):
+        headers["If-None-Match"] = if_none_match
 
     params: dict[str, Any] = {}
 
     params["currency"] = currency
+
+    params["instruments"] = instruments
 
     params["instrument"] = instrument
 
@@ -66,16 +74,37 @@ def _get_kwargs(
         "params": params,
     }
 
+    _kwargs["headers"] = headers
     return _kwargs
 
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> InsufficientScopeError | LivePaperEquityCurve | ResponseError | None:
+) -> Any | InsufficientScopeError | LivePaperEquityCurve | LivePaperEquityCurves | ResponseError | None:
     if response.status_code == 200:
-        response_200 = LivePaperEquityCurve.from_dict(response.json())
+
+        def _parse_response_200(data: object) -> LivePaperEquityCurve | LivePaperEquityCurves:
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                response_200_type_0 = LivePaperEquityCurve.from_dict(data)
+
+                return response_200_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            if not isinstance(data, dict):
+                raise TypeError()
+            response_200_type_1 = LivePaperEquityCurves.from_dict(data)
+
+            return response_200_type_1
+
+        response_200 = _parse_response_200(response.json())
 
         return response_200
+
+    if response.status_code == 304:
+        response_304 = cast(Any, None)
+        return response_304
 
     if response.status_code == 400:
         response_400 = ResponseError.from_dict(response.json())
@@ -100,7 +129,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[InsufficientScopeError | LivePaperEquityCurve | ResponseError]:
+) -> Response[Any | InsufficientScopeError | LivePaperEquityCurve | LivePaperEquityCurves | ResponseError]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -114,6 +143,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient,
     currency: str | Unset = UNSET,
+    instruments: str | Unset = UNSET,
     instrument: str | Unset = UNSET,
     measure: GetLiveRunPaperEquityMeasure | Unset = GetLiveRunPaperEquityMeasure.REALISEDPNL,
     since_ms: int | Unset = UNSET,
@@ -122,7 +152,8 @@ def sync_detailed(
     differential: bool | Unset = False,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
-) -> Response[InsufficientScopeError | LivePaperEquityCurve | ResponseError]:
+    if_none_match: str | Unset = UNSET,
+) -> Response[Any | InsufficientScopeError | LivePaperEquityCurve | LivePaperEquityCurves | ResponseError]:
     """Read a run's paper equity curve
 
      One paper account's equity curve, oldest first, in the same shape as every other equity
@@ -174,12 +205,22 @@ def sync_detailed(
     each mark while a position is open. The answer says `measure: totalPnl`. `measure` is only
     for an instrument's curve: an account's is `equity` and already includes its marks.
 
+    `instruments=a,b,c` answers several instruments' curves in one request, in the order asked,
+    each as `instrument` alone would give it, in `curves` (`LivePaperEquityCurves`): `measure`,
+    `sinceMs` and the shape options apply to all of them. It is not paged; `limit`, `cursor` or
+    `instrument` with it is a `400`, and so are more curves, or more points together, than one
+    request reads.
+
+    The answer carries an `ETag`; sent back in `If-None-Match` it gets `304` while nothing
+    changed.
+
     Readable by the run's owner, and by anyone if the run is `public` and has reached the `live`
     stage.
 
     Args:
         run_id (str):
         currency (str | Unset):
+        instruments (str | Unset):  Example: BTC/USDT,ETH/USDT.
         instrument (str | Unset):  Example: BTC/USDT.
         measure (GetLiveRunPaperEquityMeasure | Unset):  Default:
             GetLiveRunPaperEquityMeasure.REALISEDPNL.
@@ -193,18 +234,20 @@ def sync_detailed(
         differential (bool | Unset):  Default: False.
         limit (int | Unset):  Default: 100.
         cursor (str | Unset):
+        if_none_match (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[InsufficientScopeError | LivePaperEquityCurve | ResponseError]
+        Response[Any | InsufficientScopeError | LivePaperEquityCurve | LivePaperEquityCurves | ResponseError]
     """
 
     kwargs = _get_kwargs(
         run_id=run_id,
         currency=currency,
+        instruments=instruments,
         instrument=instrument,
         measure=measure,
         since_ms=since_ms,
@@ -213,6 +256,7 @@ def sync_detailed(
         differential=differential,
         limit=limit,
         cursor=cursor,
+        if_none_match=if_none_match,
     )
 
     response = client.get_httpx_client().request(
@@ -227,6 +271,7 @@ def sync(
     *,
     client: AuthenticatedClient,
     currency: str | Unset = UNSET,
+    instruments: str | Unset = UNSET,
     instrument: str | Unset = UNSET,
     measure: GetLiveRunPaperEquityMeasure | Unset = GetLiveRunPaperEquityMeasure.REALISEDPNL,
     since_ms: int | Unset = UNSET,
@@ -235,7 +280,8 @@ def sync(
     differential: bool | Unset = False,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
-) -> InsufficientScopeError | LivePaperEquityCurve | ResponseError | None:
+    if_none_match: str | Unset = UNSET,
+) -> Any | InsufficientScopeError | LivePaperEquityCurve | LivePaperEquityCurves | ResponseError | None:
     """Read a run's paper equity curve
 
      One paper account's equity curve, oldest first, in the same shape as every other equity
@@ -287,12 +333,22 @@ def sync(
     each mark while a position is open. The answer says `measure: totalPnl`. `measure` is only
     for an instrument's curve: an account's is `equity` and already includes its marks.
 
+    `instruments=a,b,c` answers several instruments' curves in one request, in the order asked,
+    each as `instrument` alone would give it, in `curves` (`LivePaperEquityCurves`): `measure`,
+    `sinceMs` and the shape options apply to all of them. It is not paged; `limit`, `cursor` or
+    `instrument` with it is a `400`, and so are more curves, or more points together, than one
+    request reads.
+
+    The answer carries an `ETag`; sent back in `If-None-Match` it gets `304` while nothing
+    changed.
+
     Readable by the run's owner, and by anyone if the run is `public` and has reached the `live`
     stage.
 
     Args:
         run_id (str):
         currency (str | Unset):
+        instruments (str | Unset):  Example: BTC/USDT,ETH/USDT.
         instrument (str | Unset):  Example: BTC/USDT.
         measure (GetLiveRunPaperEquityMeasure | Unset):  Default:
             GetLiveRunPaperEquityMeasure.REALISEDPNL.
@@ -306,19 +362,21 @@ def sync(
         differential (bool | Unset):  Default: False.
         limit (int | Unset):  Default: 100.
         cursor (str | Unset):
+        if_none_match (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        InsufficientScopeError | LivePaperEquityCurve | ResponseError
+        Any | InsufficientScopeError | LivePaperEquityCurve | LivePaperEquityCurves | ResponseError
     """
 
     return sync_detailed(
         run_id=run_id,
         client=client,
         currency=currency,
+        instruments=instruments,
         instrument=instrument,
         measure=measure,
         since_ms=since_ms,
@@ -327,6 +385,7 @@ def sync(
         differential=differential,
         limit=limit,
         cursor=cursor,
+        if_none_match=if_none_match,
     ).parsed
 
 
@@ -335,6 +394,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient,
     currency: str | Unset = UNSET,
+    instruments: str | Unset = UNSET,
     instrument: str | Unset = UNSET,
     measure: GetLiveRunPaperEquityMeasure | Unset = GetLiveRunPaperEquityMeasure.REALISEDPNL,
     since_ms: int | Unset = UNSET,
@@ -343,7 +403,8 @@ async def asyncio_detailed(
     differential: bool | Unset = False,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
-) -> Response[InsufficientScopeError | LivePaperEquityCurve | ResponseError]:
+    if_none_match: str | Unset = UNSET,
+) -> Response[Any | InsufficientScopeError | LivePaperEquityCurve | LivePaperEquityCurves | ResponseError]:
     """Read a run's paper equity curve
 
      One paper account's equity curve, oldest first, in the same shape as every other equity
@@ -395,12 +456,22 @@ async def asyncio_detailed(
     each mark while a position is open. The answer says `measure: totalPnl`. `measure` is only
     for an instrument's curve: an account's is `equity` and already includes its marks.
 
+    `instruments=a,b,c` answers several instruments' curves in one request, in the order asked,
+    each as `instrument` alone would give it, in `curves` (`LivePaperEquityCurves`): `measure`,
+    `sinceMs` and the shape options apply to all of them. It is not paged; `limit`, `cursor` or
+    `instrument` with it is a `400`, and so are more curves, or more points together, than one
+    request reads.
+
+    The answer carries an `ETag`; sent back in `If-None-Match` it gets `304` while nothing
+    changed.
+
     Readable by the run's owner, and by anyone if the run is `public` and has reached the `live`
     stage.
 
     Args:
         run_id (str):
         currency (str | Unset):
+        instruments (str | Unset):  Example: BTC/USDT,ETH/USDT.
         instrument (str | Unset):  Example: BTC/USDT.
         measure (GetLiveRunPaperEquityMeasure | Unset):  Default:
             GetLiveRunPaperEquityMeasure.REALISEDPNL.
@@ -414,18 +485,20 @@ async def asyncio_detailed(
         differential (bool | Unset):  Default: False.
         limit (int | Unset):  Default: 100.
         cursor (str | Unset):
+        if_none_match (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[InsufficientScopeError | LivePaperEquityCurve | ResponseError]
+        Response[Any | InsufficientScopeError | LivePaperEquityCurve | LivePaperEquityCurves | ResponseError]
     """
 
     kwargs = _get_kwargs(
         run_id=run_id,
         currency=currency,
+        instruments=instruments,
         instrument=instrument,
         measure=measure,
         since_ms=since_ms,
@@ -434,6 +507,7 @@ async def asyncio_detailed(
         differential=differential,
         limit=limit,
         cursor=cursor,
+        if_none_match=if_none_match,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)
@@ -446,6 +520,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient,
     currency: str | Unset = UNSET,
+    instruments: str | Unset = UNSET,
     instrument: str | Unset = UNSET,
     measure: GetLiveRunPaperEquityMeasure | Unset = GetLiveRunPaperEquityMeasure.REALISEDPNL,
     since_ms: int | Unset = UNSET,
@@ -454,7 +529,8 @@ async def asyncio(
     differential: bool | Unset = False,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
-) -> InsufficientScopeError | LivePaperEquityCurve | ResponseError | None:
+    if_none_match: str | Unset = UNSET,
+) -> Any | InsufficientScopeError | LivePaperEquityCurve | LivePaperEquityCurves | ResponseError | None:
     """Read a run's paper equity curve
 
      One paper account's equity curve, oldest first, in the same shape as every other equity
@@ -506,12 +582,22 @@ async def asyncio(
     each mark while a position is open. The answer says `measure: totalPnl`. `measure` is only
     for an instrument's curve: an account's is `equity` and already includes its marks.
 
+    `instruments=a,b,c` answers several instruments' curves in one request, in the order asked,
+    each as `instrument` alone would give it, in `curves` (`LivePaperEquityCurves`): `measure`,
+    `sinceMs` and the shape options apply to all of them. It is not paged; `limit`, `cursor` or
+    `instrument` with it is a `400`, and so are more curves, or more points together, than one
+    request reads.
+
+    The answer carries an `ETag`; sent back in `If-None-Match` it gets `304` while nothing
+    changed.
+
     Readable by the run's owner, and by anyone if the run is `public` and has reached the `live`
     stage.
 
     Args:
         run_id (str):
         currency (str | Unset):
+        instruments (str | Unset):  Example: BTC/USDT,ETH/USDT.
         instrument (str | Unset):  Example: BTC/USDT.
         measure (GetLiveRunPaperEquityMeasure | Unset):  Default:
             GetLiveRunPaperEquityMeasure.REALISEDPNL.
@@ -525,13 +611,14 @@ async def asyncio(
         differential (bool | Unset):  Default: False.
         limit (int | Unset):  Default: 100.
         cursor (str | Unset):
+        if_none_match (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        InsufficientScopeError | LivePaperEquityCurve | ResponseError
+        Any | InsufficientScopeError | LivePaperEquityCurve | LivePaperEquityCurves | ResponseError
     """
 
     return (
@@ -539,6 +626,7 @@ async def asyncio(
             run_id=run_id,
             client=client,
             currency=currency,
+            instruments=instruments,
             instrument=instrument,
             measure=measure,
             since_ms=since_ms,
@@ -547,5 +635,6 @@ async def asyncio(
             differential=differential,
             limit=limit,
             cursor=cursor,
+            if_none_match=if_none_match,
         )
     ).parsed

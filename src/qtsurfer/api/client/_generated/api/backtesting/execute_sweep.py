@@ -125,6 +125,10 @@ def sync_detailed(
     4-fold run over a 500-point grid is 2004 backtests where the plain sweep is 500. The
     request is rejected when `folds × totalRuns` exceeds the server's sweep budget.
 
+    Supplying `offsets` runs the same grid at several late attaches in one sweep, and ranks each
+    parameter vector by how it did at its worst offset. It costs the grid times the number of
+    offsets, and cannot be combined with `offset` or with `walkForward`.
+
     Args:
         exchange_id (str):  Example: binance.
         type_ (DataSourceType): Managed exchange data sources available for backtesting.
@@ -194,6 +198,10 @@ def sync(
     4-fold run over a 500-point grid is 2004 backtests where the plain sweep is 500. The
     request is rejected when `folds × totalRuns` exceeds the server's sweep budget.
 
+    Supplying `offsets` runs the same grid at several late attaches in one sweep, and ranks each
+    parameter vector by how it did at its worst offset. It costs the grid times the number of
+    offsets, and cannot be combined with `offset` or with `walkForward`.
+
     Args:
         exchange_id (str):  Example: binance.
         type_ (DataSourceType): Managed exchange data sources available for backtesting.
@@ -257,6 +265,10 @@ async def asyncio_detailed(
     The cost is the reason it is opt-in rather than always on: F folds × N vectors, so a
     4-fold run over a 500-point grid is 2004 backtests where the plain sweep is 500. The
     request is rejected when `folds × totalRuns` exceeds the server's sweep budget.
+
+    Supplying `offsets` runs the same grid at several late attaches in one sweep, and ranks each
+    parameter vector by how it did at its worst offset. It costs the grid times the number of
+    offsets, and cannot be combined with `offset` or with `walkForward`.
 
     Args:
         exchange_id (str):  Example: binance.
@@ -324,6 +336,10 @@ async def asyncio(
     The cost is the reason it is opt-in rather than always on: F folds × N vectors, so a
     4-fold run over a 500-point grid is 2004 backtests where the plain sweep is 500. The
     request is rejected when `folds × totalRuns` exceeds the server's sweep budget.
+
+    Supplying `offsets` runs the same grid at several late attaches in one sweep, and ranks each
+    parameter vector by how it did at its worst offset. It costs the grid times the number of
+    offsets, and cannot be combined with `offset` or with `walkForward`.
 
     Args:
         exchange_id (str):  Example: binance.
