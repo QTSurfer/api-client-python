@@ -103,6 +103,8 @@ def sync_detailed(
     `windows` gives each total its PnL over each window (`pnl`): what was realised in it, and the
     total PnL now minus at its start.
 
+    `runInfo` is the run's, the same as in `GET /live/{runId}/paper`.
+
     The answer carries an `ETag`; sent back in `If-None-Match` it gets `304` while nothing
     changed. Readable as `GET /live/{runId}/paper` is.
 
@@ -151,6 +153,8 @@ def sync(
     `windows` gives each total its PnL over each window (`pnl`): what was realised in it, and the
     total PnL now minus at its start.
 
+    `runInfo` is the run's, the same as in `GET /live/{runId}/paper`.
+
     The answer carries an `ETag`; sent back in `If-None-Match` it gets `304` while nothing
     changed. Readable as `GET /live/{runId}/paper` is.
 
@@ -193,6 +197,8 @@ async def asyncio_detailed(
 
     `windows` gives each total its PnL over each window (`pnl`): what was realised in it, and the
     total PnL now minus at its start.
+
+    `runInfo` is the run's, the same as in `GET /live/{runId}/paper`.
 
     The answer carries an `ETag`; sent back in `If-None-Match` it gets `304` while nothing
     changed. Readable as `GET /live/{runId}/paper` is.
@@ -239,6 +245,8 @@ async def asyncio(
 
     `windows` gives each total its PnL over each window (`pnl`): what was realised in it, and the
     total PnL now minus at its start.
+
+    `runInfo` is the run's, the same as in `GET /live/{runId}/paper`.
 
     The answer carries an `ETag`; sent back in `If-None-Match` it gets `304` while nothing
     changed. Readable as `GET /live/{runId}/paper` is.

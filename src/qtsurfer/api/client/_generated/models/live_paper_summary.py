@@ -11,6 +11,7 @@ from ..models.live_paper_summary_stage import LivePaperSummaryStage
 
 if TYPE_CHECKING:
     from ..models.live_paper_total import LivePaperTotal
+    from ..models.paper_run_info import PaperRunInfo
 
 
 T = TypeVar("T", bound="LivePaperSummary")
@@ -22,12 +23,20 @@ class LivePaperSummary:
     Attributes:
         run_id (str):
         stage (LivePaperSummaryStage):
+        run_info (PaperRunInfo): What produced a paper run: the versions that have run it and a fingerprint of its
+            configuration. It is the `runInfo` of a backtest result without `emulator` and `economy`:
+            a paper run has them per account, in `effective` of each account of
+            `GET /live/{runId}/paper`.
+
+            A field that does not apply is left out; none is ever `null`. Only a run has one: a total
+            over the runs of a strategy, or over an instrument, has no `runInfo`.
         account_mode (LivePaperSummaryAccountMode):
         totals (list[LivePaperTotal]):
     """
 
     run_id: str
     stage: LivePaperSummaryStage
+    run_info: PaperRunInfo
     account_mode: LivePaperSummaryAccountMode
     totals: list[LivePaperTotal]
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -36,6 +45,8 @@ class LivePaperSummary:
         run_id = self.run_id
 
         stage = self.stage.value
+
+        run_info = self.run_info.to_dict()
 
         account_mode = self.account_mode.value
 
@@ -50,6 +61,7 @@ class LivePaperSummary:
             {
                 "runId": run_id,
                 "stage": stage,
+                "runInfo": run_info,
                 "accountMode": account_mode,
                 "totals": totals,
             }
@@ -60,11 +72,14 @@ class LivePaperSummary:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.live_paper_total import LivePaperTotal
+        from ..models.paper_run_info import PaperRunInfo
 
         d = dict(src_dict)
         run_id = d.pop("runId")
 
         stage = LivePaperSummaryStage(d.pop("stage"))
+
+        run_info = PaperRunInfo.from_dict(d.pop("runInfo"))
 
         account_mode = LivePaperSummaryAccountMode(d.pop("accountMode"))
 
@@ -78,6 +93,7 @@ class LivePaperSummary:
         live_paper_summary = cls(
             run_id=run_id,
             stage=stage,
+            run_info=run_info,
             account_mode=account_mode,
             totals=totals,
         )

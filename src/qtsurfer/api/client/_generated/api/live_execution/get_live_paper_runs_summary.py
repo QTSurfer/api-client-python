@@ -122,6 +122,9 @@ def sync_detailed(
     add left out, `partial: true` when a value is missing. `groupBy=instrument` covers every run
     the filters select, however many.
 
+    With `groupBy=run` each group is one run and has its `runInfo`, the same as in
+    `GET /live/{runId}/paper`. A group of several runs (`strategy`) or an instrument has none.
+
     Filters: `runId`, `strategyId`, `state`, `sinceMs` (runs started at or after it) and
     `currency`. Only runs with a paper account (in `currency`, when it is given) are counted and
     listed, so `limit` counts the groups or items answered, no page is empty, and `_links.next`
@@ -188,6 +191,9 @@ def sync(
     add left out, `partial: true` when a value is missing. `groupBy=instrument` covers every run
     the filters select, however many.
 
+    With `groupBy=run` each group is one run and has its `runInfo`, the same as in
+    `GET /live/{runId}/paper`. A group of several runs (`strategy`) or an instrument has none.
+
     Filters: `runId`, `strategyId`, `state`, `sinceMs` (runs started at or after it) and
     `currency`. Only runs with a paper account (in `currency`, when it is given) are counted and
     listed, so `limit` counts the groups or items answered, no page is empty, and `_links.next`
@@ -248,6 +254,9 @@ async def asyncio_detailed(
     the rules of `GET /live/{runId}/paper/summary`: never across currencies, ratios that do not
     add left out, `partial: true` when a value is missing. `groupBy=instrument` covers every run
     the filters select, however many.
+
+    With `groupBy=run` each group is one run and has its `runInfo`, the same as in
+    `GET /live/{runId}/paper`. A group of several runs (`strategy`) or an instrument has none.
 
     Filters: `runId`, `strategyId`, `state`, `sinceMs` (runs started at or after it) and
     `currency`. Only runs with a paper account (in `currency`, when it is given) are counted and
@@ -312,6 +321,9 @@ async def asyncio(
     the rules of `GET /live/{runId}/paper/summary`: never across currencies, ratios that do not
     add left out, `partial: true` when a value is missing. `groupBy=instrument` covers every run
     the filters select, however many.
+
+    With `groupBy=run` each group is one run and has its `runInfo`, the same as in
+    `GET /live/{runId}/paper`. A group of several runs (`strategy`) or an instrument has none.
 
     Filters: `runId`, `strategyId`, `state`, `sinceMs` (runs started at or after it) and
     `currency`. Only runs with a paper account (in `currency`, when it is given) are counted and

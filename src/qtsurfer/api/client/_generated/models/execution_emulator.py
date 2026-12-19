@@ -17,8 +17,8 @@ T = TypeVar("T", bound="ExecutionEmulator")
 @_attrs_define
 class ExecutionEmulator:
     """How the orders of a backtest are filled. Omit it to keep the default execution: a fill at
-    the signal price with the fee rates of `baseConfig`. Accepted by `executeSweep` (walk-forward
-    included) and by the `paper` block of a live run; `execute` refuses it with `400`.
+    the signal price with the fee rates of `baseConfig`. Accepted by `execute`, by `executeSweep`
+    (walk-forward included) and by the `paper` block of a live run.
 
     - `classic`: the default execution with a choice of fee model and slippage.
     - `amm`: orders are priced against a DEX pool, so their size moves the price they get. The

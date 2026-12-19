@@ -11,6 +11,7 @@ from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
     from ..models.live_paper_total import LivePaperTotal
+    from ..models.paper_run_info import PaperRunInfo
 
 
 T = TypeVar("T", bound="LivePaperRunsSummaryGroupsItem")
@@ -26,6 +27,14 @@ class LivePaperRunsSummaryGroupsItem:
         name (str | Unset):
         state (str | Unset):
         account_mode (LivePaperRunsSummaryGroupsItemAccountMode | Unset):
+        run_info (PaperRunInfo | Unset): What produced a paper run: the versions that have run it and a fingerprint of
+            its
+            configuration. It is the `runInfo` of a backtest result without `emulator` and `economy`:
+            a paper run has them per account, in `effective` of each account of
+            `GET /live/{runId}/paper`.
+
+            A field that does not apply is left out; none is ever `null`. Only a run has one: a total
+            over the runs of a strategy, or over an instrument, has no `runInfo`.
         runs (int | Unset): With `groupBy=strategy`, the paper runs added.
     """
 
@@ -35,6 +44,7 @@ class LivePaperRunsSummaryGroupsItem:
     name: str | Unset = UNSET
     state: str | Unset = UNSET
     account_mode: LivePaperRunsSummaryGroupsItemAccountMode | Unset = UNSET
+    run_info: PaperRunInfo | Unset = UNSET
     runs: int | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -56,6 +66,10 @@ class LivePaperRunsSummaryGroupsItem:
         if not isinstance(self.account_mode, Unset):
             account_mode = self.account_mode.value
 
+        run_info: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.run_info, Unset):
+            run_info = self.run_info.to_dict()
+
         runs = self.runs
 
         field_dict: dict[str, Any] = {}
@@ -75,6 +89,8 @@ class LivePaperRunsSummaryGroupsItem:
             field_dict["state"] = state
         if account_mode is not UNSET:
             field_dict["accountMode"] = account_mode
+        if run_info is not UNSET:
+            field_dict["runInfo"] = run_info
         if runs is not UNSET:
             field_dict["runs"] = runs
 
@@ -83,6 +99,7 @@ class LivePaperRunsSummaryGroupsItem:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.live_paper_total import LivePaperTotal
+        from ..models.paper_run_info import PaperRunInfo
 
         d = dict(src_dict)
         totals = []
@@ -107,6 +124,13 @@ class LivePaperRunsSummaryGroupsItem:
         else:
             account_mode = LivePaperRunsSummaryGroupsItemAccountMode(_account_mode)
 
+        _run_info = d.pop("runInfo", UNSET)
+        run_info: PaperRunInfo | Unset
+        if isinstance(_run_info, Unset):
+            run_info = UNSET
+        else:
+            run_info = PaperRunInfo.from_dict(_run_info)
+
         runs = d.pop("runs", UNSET)
 
         live_paper_runs_summary_groups_item = cls(
@@ -116,6 +140,7 @@ class LivePaperRunsSummaryGroupsItem:
             name=name,
             state=state,
             account_mode=account_mode,
+            run_info=run_info,
             runs=runs,
         )
 

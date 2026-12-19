@@ -10,6 +10,7 @@ from ..models.live_paper_account_equity_kind import LivePaperAccountEquityKind
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
+    from ..models.live_paper_effective import LivePaperEffective
     from ..models.live_paper_instrument import LivePaperInstrument
     from ..models.live_paper_kpi import LivePaperKpi
     from ..models.live_paper_position import LivePaperPosition
@@ -44,6 +45,17 @@ class LivePaperAccount:
             total_pnl (float | Unset): `realisedPnl` plus `unrealisedPnl`. Absent when `unrealisedPnl` is.
             kpi (LivePaperKpi | Unset): The same KPIs a backtest reports, over the trades closed so far. Absent until the
                 first closed trade is recorded.
+            effective (LivePaperEffective | Unset): What the account trades on, as the run resolved it when it opened the
+                account, with every
+                default filled in: the `emulator` and the `economy` of a backtest's `runInfo`, in the same
+                form. The `paper` block you started the run with says what you asked for; this says what
+                the account does. For a run that named no emulator, or left it to the sources of the run
+                (`auto`), it is the kind picked for this account when it opened: `{"kind": "classic"}`,
+                the default execution, on an exchange, and the pool's on a pool.
+
+                A field that does not apply is left out; none is ever `null`. The whole object is left out
+                for an account that has not recorded it: a run that was started before it was recorded can
+                lack it until it is started again.
             instruments (list[LivePaperInstrument] | Unset): Only for the shared account of a currency. What the account
                 realised per instrument: one entry for every instrument that has closed a trade or holds a position now, in
                 instrument order. Exact for what was realised, and not how the instrument would have done on its own, since its
@@ -64,6 +76,7 @@ class LivePaperAccount:
     unrealised_pnl: float | Unset = UNSET
     total_pnl: float | Unset = UNSET
     kpi: LivePaperKpi | Unset = UNSET
+    effective: LivePaperEffective | Unset = UNSET
     instruments: list[LivePaperInstrument] | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -101,6 +114,10 @@ class LivePaperAccount:
         if not isinstance(self.kpi, Unset):
             kpi = self.kpi.to_dict()
 
+        effective: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.effective, Unset):
+            effective = self.effective.to_dict()
+
         instruments: list[dict[str, Any]] | Unset = UNSET
         if not isinstance(self.instruments, Unset):
             instruments = []
@@ -133,6 +150,8 @@ class LivePaperAccount:
             field_dict["totalPnl"] = total_pnl
         if kpi is not UNSET:
             field_dict["kpi"] = kpi
+        if effective is not UNSET:
+            field_dict["effective"] = effective
         if instruments is not UNSET:
             field_dict["instruments"] = instruments
 
@@ -140,6 +159,7 @@ class LivePaperAccount:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.live_paper_effective import LivePaperEffective
         from ..models.live_paper_instrument import LivePaperInstrument
         from ..models.live_paper_kpi import LivePaperKpi
         from ..models.live_paper_position import LivePaperPosition
@@ -186,6 +206,13 @@ class LivePaperAccount:
         else:
             kpi = LivePaperKpi.from_dict(_kpi)
 
+        _effective = d.pop("effective", UNSET)
+        effective: LivePaperEffective | Unset
+        if isinstance(_effective, Unset):
+            effective = UNSET
+        else:
+            effective = LivePaperEffective.from_dict(_effective)
+
         _instruments = d.pop("instruments", UNSET)
         instruments: list[LivePaperInstrument] | Unset = UNSET
         if _instruments is not UNSET:
@@ -209,6 +236,7 @@ class LivePaperAccount:
             unrealised_pnl=unrealised_pnl,
             total_pnl=total_pnl,
             kpi=kpi,
+            effective=effective,
             instruments=instruments,
         )
 

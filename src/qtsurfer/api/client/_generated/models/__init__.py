@@ -5,6 +5,7 @@ from .account import Account
 from .account_links import AccountLinks
 from .account_usage import AccountUsage
 from .account_usage_links import AccountUsageLinks
+from .attach_context import AttachContext
 from .attach_live_source_request import AttachLiveSourceRequest
 from .auth_token_error import AuthTokenError
 from .auth_token_error_code import AuthTokenErrorCode
@@ -17,6 +18,8 @@ from .auth_token_response_token_type import AuthTokenResponseTokenType
 from .backtest_job_result import BacktestJobResult
 from .cancel_backtest_response_200 import CancelBacktestResponse200
 from .cancel_backtest_response_200_status import CancelBacktestResponse200Status
+from .cancel_sweep_group_response_200 import CancelSweepGroupResponse200
+from .cancel_sweep_group_response_200_status import CancelSweepGroupResponse200Status
 from .cancel_sweep_response_200 import CancelSweepResponse200
 from .cancel_sweep_response_200_status import CancelSweepResponse200Status
 from .cex_import_instrument_usage import CexImportInstrumentUsage
@@ -91,6 +94,13 @@ from .exchange_venue_type import ExchangeVenueType
 from .execute_backtest_body import ExecuteBacktestBody
 from .execute_backtest_body_params import ExecuteBacktestBodyParams
 from .execute_sweep_accepted import ExecuteSweepAccepted
+from .execute_sweep_group_accepted import ExecuteSweepGroupAccepted
+from .execute_sweep_group_request import ExecuteSweepGroupRequest
+from .execute_sweep_group_result import ExecuteSweepGroupResult
+from .execute_sweep_group_result_failed_item import ExecuteSweepGroupResultFailedItem
+from .execute_sweep_group_result_progress import ExecuteSweepGroupResultProgress
+from .execute_sweep_group_result_rank import ExecuteSweepGroupResultRank
+from .execute_sweep_group_result_status import ExecuteSweepGroupResultStatus
 from .execute_sweep_request import ExecuteSweepRequest
 from .execute_sweep_result import ExecuteSweepResult
 from .execute_sweep_result_objective import ExecuteSweepResultObjective
@@ -111,6 +121,7 @@ from .get_live_run_paper_instruments_sort import GetLiveRunPaperInstrumentsSort
 from .get_live_run_paper_pnl_interval import GetLiveRunPaperPnlInterval
 from .get_live_run_signals_order import GetLiveRunSignalsOrder
 from .get_strategy_code_response_200 import GetStrategyCodeResponse200
+from .get_sweep_group_result_rank import GetSweepGroupResultRank
 from .get_sweep_result_objective import GetSweepResultObjective
 from .get_sweep_result_order import GetSweepResultOrder
 from .get_sweep_result_ranking import GetSweepResultRanking
@@ -159,6 +170,7 @@ from .live_paper_curves_across_runs_curves_item import LivePaperCurvesAcrossRuns
 from .live_paper_curves_across_runs_group_by import LivePaperCurvesAcrossRunsGroupBy
 from .live_paper_curves_across_runs_interval import LivePaperCurvesAcrossRunsInterval
 from .live_paper_curves_across_runs_links import LivePaperCurvesAcrossRunsLinks
+from .live_paper_effective import LivePaperEffective
 from .live_paper_equity_curve import LivePaperEquityCurve
 from .live_paper_equity_curve_links import LivePaperEquityCurveLinks
 from .live_paper_equity_curve_links_next import LivePaperEquityCurveLinksNext
@@ -237,6 +249,7 @@ from .live_trade_page import LiveTradePage
 from .minted_signal_code import MintedSignalCode
 from .notice import Notice
 from .notice_provenance import NoticeProvenance
+from .paper_run_info import PaperRunInfo
 from .plan_required_error import PlanRequiredError
 from .pool_detail import PoolDetail
 from .pool_links import PoolLinks
@@ -257,6 +270,9 @@ from .response_error import ResponseError
 from .result_map import ResultMap
 from .result_map_params import ResultMapParams
 from .result_map_signals_upload import ResultMapSignalsUpload
+from .run_info import RunInfo
+from .run_info_economy import RunInfoEconomy
+from .run_info_economy_fee_leg import RunInfoEconomyFeeLeg
 from .send_live_command_request import SendLiveCommandRequest
 from .send_live_command_request_properties import SendLiveCommandRequestProperties
 from .signal_channel import SignalChannel
@@ -304,6 +320,11 @@ from .sweep_axis_type_0 import SweepAxisType0
 from .sweep_axis_type_1 import SweepAxisType1
 from .sweep_base_config import SweepBaseConfig
 from .sweep_base_config_fee_leg import SweepBaseConfigFeeLeg
+from .sweep_group_cell import SweepGroupCell
+from .sweep_group_dataset import SweepGroupDataset
+from .sweep_group_dataset_status import SweepGroupDatasetStatus
+from .sweep_group_vector import SweepGroupVector
+from .sweep_group_vector_params import SweepGroupVectorParams
 from .sweep_heatmap import SweepHeatmap
 from .sweep_heatmap_cell import SweepHeatmapCell
 from .sweep_marginal import SweepMarginal
@@ -340,6 +361,7 @@ __all__ = (
     "AccountLinks",
     "AccountUsage",
     "AccountUsageLinks",
+    "AttachContext",
     "AttachLiveSourceRequest",
     "AuthTokenError",
     "AuthTokenErrorCode",
@@ -352,6 +374,8 @@ __all__ = (
     "BacktestJobResult",
     "CancelBacktestResponse200",
     "CancelBacktestResponse200Status",
+    "CancelSweepGroupResponse200",
+    "CancelSweepGroupResponse200Status",
     "CancelSweepResponse200",
     "CancelSweepResponse200Status",
     "CexImportInstrumentUsage",
@@ -426,6 +450,13 @@ __all__ = (
     "ExecuteBacktestBody",
     "ExecuteBacktestBodyParams",
     "ExecuteSweepAccepted",
+    "ExecuteSweepGroupAccepted",
+    "ExecuteSweepGroupRequest",
+    "ExecuteSweepGroupResult",
+    "ExecuteSweepGroupResultFailedItem",
+    "ExecuteSweepGroupResultProgress",
+    "ExecuteSweepGroupResultRank",
+    "ExecuteSweepGroupResultStatus",
     "ExecuteSweepRequest",
     "ExecuteSweepResult",
     "ExecuteSweepResultObjective",
@@ -446,6 +477,7 @@ __all__ = (
     "GetLiveRunPaperPnlInterval",
     "GetLiveRunSignalsOrder",
     "GetStrategyCodeResponse200",
+    "GetSweepGroupResultRank",
     "GetSweepResultObjective",
     "GetSweepResultOrder",
     "GetSweepResultRanking",
@@ -494,6 +526,7 @@ __all__ = (
     "LivePaperCurvesAcrossRunsGroupBy",
     "LivePaperCurvesAcrossRunsInterval",
     "LivePaperCurvesAcrossRunsLinks",
+    "LivePaperEffective",
     "LivePaperEquityCurve",
     "LivePaperEquityCurveLinks",
     "LivePaperEquityCurveLinksNext",
@@ -572,6 +605,7 @@ __all__ = (
     "MintedSignalCode",
     "Notice",
     "NoticeProvenance",
+    "PaperRunInfo",
     "PlanRequiredError",
     "PoolDetail",
     "PoolLinks",
@@ -592,6 +626,9 @@ __all__ = (
     "ResultMap",
     "ResultMapParams",
     "ResultMapSignalsUpload",
+    "RunInfo",
+    "RunInfoEconomy",
+    "RunInfoEconomyFeeLeg",
     "SendLiveCommandRequest",
     "SendLiveCommandRequestProperties",
     "SignalChannel",
@@ -639,6 +676,11 @@ __all__ = (
     "SweepAxisType1",
     "SweepBaseConfig",
     "SweepBaseConfigFeeLeg",
+    "SweepGroupCell",
+    "SweepGroupDataset",
+    "SweepGroupDatasetStatus",
+    "SweepGroupVector",
+    "SweepGroupVectorParams",
     "SweepHeatmap",
     "SweepHeatmapCell",
     "SweepMarginal",

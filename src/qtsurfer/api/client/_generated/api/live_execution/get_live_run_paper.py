@@ -109,6 +109,15 @@ def sync_detailed(
     KPIs. It is exact for what was realised, and it is not how the instrument would have done
     on its own: its entries depended on what the others had locked from the same account.
 
+    `runInfo` says what produced the run: the versions of the engine that have run it
+    (`engineVersions`), the instant of the first data point its strategy was given
+    (`firstDataAt`), the versions of the API and of this contract (`apiVersion`,
+    `contractVersion`) and a fingerprint of its configuration (`configHash`). Each account says
+    what it trades on in `effective`: its `emulator` and its `economy` (funding, fees, fee leg
+    and percent to lock), with every default filled in. `engineVersions` and `firstDataAt` are
+    left out for a run that was started before they were recorded, until it is started again,
+    and `effective` can be missing from its accounts until then.
+
     Polling it costs nothing when nothing changed: the answer carries an `ETag`, and sent back in
     `If-None-Match` it gets `304` with no body. A stopped run's paper keeps being answered for as
     long as the run exists.
@@ -178,6 +187,15 @@ def sync(
     KPIs. It is exact for what was realised, and it is not how the instrument would have done
     on its own: its entries depended on what the others had locked from the same account.
 
+    `runInfo` says what produced the run: the versions of the engine that have run it
+    (`engineVersions`), the instant of the first data point its strategy was given
+    (`firstDataAt`), the versions of the API and of this contract (`apiVersion`,
+    `contractVersion`) and a fingerprint of its configuration (`configHash`). Each account says
+    what it trades on in `effective`: its `emulator` and its `economy` (funding, fees, fee leg
+    and percent to lock), with every default filled in. `engineVersions` and `firstDataAt` are
+    left out for a run that was started before they were recorded, until it is started again,
+    and `effective` can be missing from its accounts until then.
+
     Polling it costs nothing when nothing changed: the answer carries an `ETag`, and sent back in
     `If-None-Match` it gets `304` with no body. A stopped run's paper keeps being answered for as
     long as the run exists.
@@ -241,6 +259,15 @@ async def asyncio_detailed(
     that position is worth (`unrealisedPnl`, and `totalPnl` with the realised part) and its
     KPIs. It is exact for what was realised, and it is not how the instrument would have done
     on its own: its entries depended on what the others had locked from the same account.
+
+    `runInfo` says what produced the run: the versions of the engine that have run it
+    (`engineVersions`), the instant of the first data point its strategy was given
+    (`firstDataAt`), the versions of the API and of this contract (`apiVersion`,
+    `contractVersion`) and a fingerprint of its configuration (`configHash`). Each account says
+    what it trades on in `effective`: its `emulator` and its `economy` (funding, fees, fee leg
+    and percent to lock), with every default filled in. `engineVersions` and `firstDataAt` are
+    left out for a run that was started before they were recorded, until it is started again,
+    and `effective` can be missing from its accounts until then.
 
     Polling it costs nothing when nothing changed: the answer carries an `ETag`, and sent back in
     `If-None-Match` it gets `304` with no body. A stopped run's paper keeps being answered for as
@@ -308,6 +335,15 @@ async def asyncio(
     that position is worth (`unrealisedPnl`, and `totalPnl` with the realised part) and its
     KPIs. It is exact for what was realised, and it is not how the instrument would have done
     on its own: its entries depended on what the others had locked from the same account.
+
+    `runInfo` says what produced the run: the versions of the engine that have run it
+    (`engineVersions`), the instant of the first data point its strategy was given
+    (`firstDataAt`), the versions of the API and of this contract (`apiVersion`,
+    `contractVersion`) and a fingerprint of its configuration (`configHash`). Each account says
+    what it trades on in `effective`: its `emulator` and its `economy` (funding, fees, fee leg
+    and percent to lock), with every default filled in. `engineVersions` and `firstDataAt` are
+    left out for a run that was started before they were recorded, until it is started again,
+    and `effective` can be missing from its accounts until then.
 
     Polling it costs nothing when nothing changed: the answer carries an `ETag`, and sent back in
     `If-None-Match` it gets `304` with no body. A stopped run's paper keeps being answered for as

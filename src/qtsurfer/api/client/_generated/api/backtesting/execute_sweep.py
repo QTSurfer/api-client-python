@@ -129,6 +129,11 @@ def sync_detailed(
     parameter vector by how it did at its worst offset. It costs the grid times the number of
     offsets, and cannot be combined with `offset` or with `walkForward`.
 
+    Supplying `attachContext` gives the strategy of every run the same text in `onAttach`, as
+    it reads a notice's `data` in a live run. It is one map for the whole sweep: every offset
+    and every walk-forward fold reads the same one. A sweep without it is the sweep it always
+    was, with the same `sweepId`. See `AttachContext`.
+
     Args:
         exchange_id (str):  Example: binance.
         type_ (DataSourceType): Managed exchange data sources available for backtesting.
@@ -202,6 +207,11 @@ def sync(
     parameter vector by how it did at its worst offset. It costs the grid times the number of
     offsets, and cannot be combined with `offset` or with `walkForward`.
 
+    Supplying `attachContext` gives the strategy of every run the same text in `onAttach`, as
+    it reads a notice's `data` in a live run. It is one map for the whole sweep: every offset
+    and every walk-forward fold reads the same one. A sweep without it is the sweep it always
+    was, with the same `sweepId`. See `AttachContext`.
+
     Args:
         exchange_id (str):  Example: binance.
         type_ (DataSourceType): Managed exchange data sources available for backtesting.
@@ -269,6 +279,11 @@ async def asyncio_detailed(
     Supplying `offsets` runs the same grid at several late attaches in one sweep, and ranks each
     parameter vector by how it did at its worst offset. It costs the grid times the number of
     offsets, and cannot be combined with `offset` or with `walkForward`.
+
+    Supplying `attachContext` gives the strategy of every run the same text in `onAttach`, as
+    it reads a notice's `data` in a live run. It is one map for the whole sweep: every offset
+    and every walk-forward fold reads the same one. A sweep without it is the sweep it always
+    was, with the same `sweepId`. See `AttachContext`.
 
     Args:
         exchange_id (str):  Example: binance.
@@ -340,6 +355,11 @@ async def asyncio(
     Supplying `offsets` runs the same grid at several late attaches in one sweep, and ranks each
     parameter vector by how it did at its worst offset. It costs the grid times the number of
     offsets, and cannot be combined with `offset` or with `walkForward`.
+
+    Supplying `attachContext` gives the strategy of every run the same text in `onAttach`, as
+    it reads a notice's `data` in a live run. It is one map for the whole sweep: every offset
+    and every walk-forward fold reads the same one. A sweep without it is the sweep it always
+    was, with the same `sweepId`. See `AttachContext`.
 
     Args:
         exchange_id (str):  Example: binance.

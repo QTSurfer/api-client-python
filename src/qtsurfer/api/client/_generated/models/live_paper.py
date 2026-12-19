@@ -10,6 +10,7 @@ from ..models.live_paper_stage import LivePaperStage
 
 if TYPE_CHECKING:
     from ..models.live_paper_account import LivePaperAccount
+    from ..models.paper_run_info import PaperRunInfo
 
 
 T = TypeVar("T", bound="LivePaper")
@@ -21,11 +22,19 @@ class LivePaper:
     Attributes:
         run_id (str):
         stage (LivePaperStage):
+        run_info (PaperRunInfo): What produced a paper run: the versions that have run it and a fingerprint of its
+            configuration. It is the `runInfo` of a backtest result without `emulator` and `economy`:
+            a paper run has them per account, in `effective` of each account of
+            `GET /live/{runId}/paper`.
+
+            A field that does not apply is left out; none is ever `null`. Only a run has one: a total
+            over the runs of a strategy, or over an instrument, has no `runInfo`.
         accounts (list[LivePaperAccount]):
     """
 
     run_id: str
     stage: LivePaperStage
+    run_info: PaperRunInfo
     accounts: list[LivePaperAccount]
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -33,6 +42,8 @@ class LivePaper:
         run_id = self.run_id
 
         stage = self.stage.value
+
+        run_info = self.run_info.to_dict()
 
         accounts = []
         for accounts_item_data in self.accounts:
@@ -45,6 +56,7 @@ class LivePaper:
             {
                 "runId": run_id,
                 "stage": stage,
+                "runInfo": run_info,
                 "accounts": accounts,
             }
         )
@@ -54,11 +66,14 @@ class LivePaper:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.live_paper_account import LivePaperAccount
+        from ..models.paper_run_info import PaperRunInfo
 
         d = dict(src_dict)
         run_id = d.pop("runId")
 
         stage = LivePaperStage(d.pop("stage"))
+
+        run_info = PaperRunInfo.from_dict(d.pop("runInfo"))
 
         accounts = []
         _accounts = d.pop("accounts")
@@ -70,6 +85,7 @@ class LivePaper:
         live_paper = cls(
             run_id=run_id,
             stage=stage,
+            run_info=run_info,
             accounts=accounts,
         )
 

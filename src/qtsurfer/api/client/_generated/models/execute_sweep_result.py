@@ -14,8 +14,10 @@ from ..models.execute_sweep_result_view import ExecuteSweepResultView
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
+    from ..models.attach_context import AttachContext
     from ..models.execution_emulator import ExecutionEmulator
     from ..models.job_state import JobState
+    from ..models.run_info import RunInfo
     from ..models.sweep_offset_attach import SweepOffsetAttach
     from ..models.sweep_progress import SweepProgress
     from ..models.sweep_run_row import SweepRunRow
@@ -47,8 +49,8 @@ class ExecuteSweepResult:
         state (JobState): Information about a single job
         emulator (ExecutionEmulator | Unset): How the orders of a backtest are filled. Omit it to keep the default
             execution: a fill at
-            the signal price with the fee rates of `baseConfig`. Accepted by `executeSweep` (walk-forward
-            included) and by the `paper` block of a live run; `execute` refuses it with `400`.
+            the signal price with the fee rates of `baseConfig`. Accepted by `execute`, by `executeSweep`
+            (walk-forward included) and by the `paper` block of a live run.
 
             - `classic`: the default execution with a choice of fee model and slippage.
             - `amm`: orders are priced against a DEX pool, so their size moves the price they get. The
@@ -66,6 +68,36 @@ class ExecuteSweepResult:
             `offsets`, present only with `view: offset`, as the offset asked for.
         attach_delay (str | Unset): The `attachDelay` the sweep attached at, present with `offset`; for a sweep
             submitted with `offsets`, with `offsets`.
+        attach_context (AttachContext | Unset): Text the strategy reads in `onAttach`, as it reads the `data` of a
+            notice in a live run: a
+            flat map of text to text. In a backtest or a sweep the strategy gets it from the request,
+            through the same accessors as live: `getData`, `hasData`, `getDataCount` and `getDataKey`
+            of the `StrategyContext` it is given in Java, and `$context` in QTScript. Without it they
+            answer `""`, `false` and `0`, as they did before this field existed.
+
+            Up to 32 entries. Each key is lower case, starts with a letter and is made of letters,
+            digits and `_`, with parts separated by `.` (`risk.score`), up to 64 characters. Each value
+            is a string of 1 to 256 characters with no control characters, so a number is sent as text
+            (`"72"`), and what it means is for the strategy to parse. Anything else is `400`, and the
+            message says which limit it broke. They are the limits of a notice's `data`.
+
+            `{}` and `null` are the same as leaving the field out: no change to the job or sweep, and
+            nothing echoed. The other fields of the strategy's context (`getId`, `getExchange`,
+            `getSegment`, the instrument) are what a backtest gives it today; this field adds to them
+            and replaces none.
+        run_info (RunInfo | Unset): What produced a result: the versions that computed it, the execution it traded on,
+            the
+            funding and fees it used and a fingerprint of its configuration. It is the same block in
+            the result of `execute`, in every view of the result of `executeSweep` and in the result
+            of `executeSweepGroup`.
+
+            A field that does not apply is left out; none is ever `null`. A result computed before the
+            block existed does not carry it at all, and neither does the result of a run that failed
+            before it had read its configuration.
+
+            The block describes the result it is in, so it does not change when the run is read again.
+            Only the `engineVersions` and `emulator` of a sweep or of a sweep group can differ between
+            two reads, while it runs.
         attached_at (int | Unset): The instant the late attach resolved to, epoch milliseconds: the first data point the
             strategy saw is the first at or after it. Present with `offset`.
         view (ExecuteSweepResultView | Unset): Present only for a sweep submitted with `offsets`. `offset` when
@@ -114,6 +146,8 @@ class ExecuteSweepResult:
     emulator: ExecutionEmulator | Unset = UNSET
     offset: str | Unset = UNSET
     attach_delay: str | Unset = UNSET
+    attach_context: AttachContext | Unset = UNSET
+    run_info: RunInfo | Unset = UNSET
     attached_at: int | Unset = UNSET
     view: ExecuteSweepResultView | Unset = UNSET
     offsets: list[str] | Unset = UNSET
@@ -155,6 +189,14 @@ class ExecuteSweepResult:
         offset = self.offset
 
         attach_delay = self.attach_delay
+
+        attach_context: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.attach_context, Unset):
+            attach_context = self.attach_context.to_dict()
+
+        run_info: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.run_info, Unset):
+            run_info = self.run_info.to_dict()
 
         attached_at = self.attached_at
 
@@ -210,6 +252,10 @@ class ExecuteSweepResult:
             field_dict["offset"] = offset
         if attach_delay is not UNSET:
             field_dict["attachDelay"] = attach_delay
+        if attach_context is not UNSET:
+            field_dict["attachContext"] = attach_context
+        if run_info is not UNSET:
+            field_dict["runInfo"] = run_info
         if attached_at is not UNSET:
             field_dict["attachedAt"] = attached_at
         if view is not UNSET:
@@ -235,8 +281,10 @@ class ExecuteSweepResult:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.attach_context import AttachContext
         from ..models.execution_emulator import ExecutionEmulator
         from ..models.job_state import JobState
+        from ..models.run_info import RunInfo
         from ..models.sweep_offset_attach import SweepOffsetAttach
         from ..models.sweep_progress import SweepProgress
         from ..models.sweep_run_row import SweepRunRow
@@ -276,6 +324,20 @@ class ExecuteSweepResult:
         offset = d.pop("offset", UNSET)
 
         attach_delay = d.pop("attachDelay", UNSET)
+
+        _attach_context = d.pop("attachContext", UNSET)
+        attach_context: AttachContext | Unset
+        if isinstance(_attach_context, Unset):
+            attach_context = UNSET
+        else:
+            attach_context = AttachContext.from_dict(_attach_context)
+
+        _run_info = d.pop("runInfo", UNSET)
+        run_info: RunInfo | Unset
+        if isinstance(_run_info, Unset):
+            run_info = UNSET
+        else:
+            run_info = RunInfo.from_dict(_run_info)
 
         attached_at = d.pop("attachedAt", UNSET)
 
@@ -332,6 +394,8 @@ class ExecuteSweepResult:
             emulator=emulator,
             offset=offset,
             attach_delay=attach_delay,
+            attach_context=attach_context,
+            run_info=run_info,
             attached_at=attached_at,
             view=view,
             offsets=offsets,

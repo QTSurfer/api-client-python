@@ -9,6 +9,7 @@ from attrs import field as _attrs_field
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
+    from ..models.attach_context import AttachContext
     from ..models.walk_forward_accepted import WalkForwardAccepted
 
 
@@ -34,6 +35,23 @@ class ExecuteSweepAccepted:
         offsets (list[str] | Unset): The `offsets` the sweep attaches at, sorted by what they resolve to, one spelling
             each (`1h30m` for `90m`, a date-time in UTC). Present only when the submit carried `offsets`.
         attach_delay (str | Unset): The `attachDelay` the sweep attaches at, present with `offset` or `offsets`.
+        attach_context (AttachContext | Unset): Text the strategy reads in `onAttach`, as it reads the `data` of a
+            notice in a live run: a
+            flat map of text to text. In a backtest or a sweep the strategy gets it from the request,
+            through the same accessors as live: `getData`, `hasData`, `getDataCount` and `getDataKey`
+            of the `StrategyContext` it is given in Java, and `$context` in QTScript. Without it they
+            answer `""`, `false` and `0`, as they did before this field existed.
+
+            Up to 32 entries. Each key is lower case, starts with a letter and is made of letters,
+            digits and `_`, with parts separated by `.` (`risk.score`), up to 64 characters. Each value
+            is a string of 1 to 256 characters with no control characters, so a number is sent as text
+            (`"72"`), and what it means is for the strategy to parse. Anything else is `400`, and the
+            message says which limit it broke. They are the limits of a notice's `data`.
+
+            `{}` and `null` are the same as leaving the field out: no change to the job or sweep, and
+            nothing echoed. The other fields of the strategy's context (`getId`, `getExchange`,
+            `getSegment`, the instrument) are what a backtest gives it today; this field adds to them
+            and replaces none.
     """
 
     sweep_id: str
@@ -47,6 +65,7 @@ class ExecuteSweepAccepted:
     offset: str | Unset = UNSET
     offsets: list[str] | Unset = UNSET
     attach_delay: str | Unset = UNSET
+    attach_context: AttachContext | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -76,6 +95,10 @@ class ExecuteSweepAccepted:
 
         attach_delay = self.attach_delay
 
+        attach_context: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.attach_context, Unset):
+            attach_context = self.attach_context.to_dict()
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -97,11 +120,14 @@ class ExecuteSweepAccepted:
             field_dict["offsets"] = offsets
         if attach_delay is not UNSET:
             field_dict["attachDelay"] = attach_delay
+        if attach_context is not UNSET:
+            field_dict["attachContext"] = attach_context
 
         return field_dict
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.attach_context import AttachContext
         from ..models.walk_forward_accepted import WalkForwardAccepted
 
         d = dict(src_dict)
@@ -132,6 +158,13 @@ class ExecuteSweepAccepted:
 
         attach_delay = d.pop("attachDelay", UNSET)
 
+        _attach_context = d.pop("attachContext", UNSET)
+        attach_context: AttachContext | Unset
+        if isinstance(_attach_context, Unset):
+            attach_context = UNSET
+        else:
+            attach_context = AttachContext.from_dict(_attach_context)
+
         execute_sweep_accepted = cls(
             sweep_id=sweep_id,
             request_id=request_id,
@@ -144,6 +177,7 @@ class ExecuteSweepAccepted:
             offset=offset,
             offsets=offsets,
             attach_delay=attach_delay,
+            attach_context=attach_context,
         )
 
         execute_sweep_accepted.additional_properties = d

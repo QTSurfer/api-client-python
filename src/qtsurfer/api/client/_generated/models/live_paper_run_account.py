@@ -19,8 +19,8 @@ T = TypeVar("T", bound="LivePaperRunAccount")
 
 @_attrs_define
 class LivePaperRunAccount:
-    """One paper account of one of your runs, as `GET /live/{runId}/paper` describes it, without its open positions and its
-    breakdown per instrument.
+    """One paper account of one of your runs, as `GET /live/{runId}/paper` describes it, without its open positions, its
+    breakdown per instrument and its `effective`.
 
         Attributes:
             run_id (str):

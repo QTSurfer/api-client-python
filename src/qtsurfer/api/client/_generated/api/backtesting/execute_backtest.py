@@ -125,7 +125,12 @@ def sync_detailed(
     `baseConfig`, `params`) returns the same `jobId` (idempotent) while the platform computes it
     with the same engine; after an engine upgrade it is a new job, computed again. Two
     different `params` vectors over one prepare are two different jobs, and `9` and `9.0` are
-    the same one.
+    the same one. Two different `attachContext` maps over one prepare are two different jobs, and
+    the same entries in another order are the same one; a request without `attachContext` has the
+    `jobId` it always had.
+
+    Optionally takes `attachContext`: the text the strategy reads in `onAttach`, as it reads a
+    notice's `data` in a live run. See `AttachContext`.
 
     The re-run is an independent execution rather than a replay of the sweep trial — the two
     paths do not share a simulator — but they are pinned to agree: one vector run both ways
@@ -214,7 +219,12 @@ def sync(
     `baseConfig`, `params`) returns the same `jobId` (idempotent) while the platform computes it
     with the same engine; after an engine upgrade it is a new job, computed again. Two
     different `params` vectors over one prepare are two different jobs, and `9` and `9.0` are
-    the same one.
+    the same one. Two different `attachContext` maps over one prepare are two different jobs, and
+    the same entries in another order are the same one; a request without `attachContext` has the
+    `jobId` it always had.
+
+    Optionally takes `attachContext`: the text the strategy reads in `onAttach`, as it reads a
+    notice's `data` in a live run. See `AttachContext`.
 
     The re-run is an independent execution rather than a replay of the sweep trial — the two
     paths do not share a simulator — but they are pinned to agree: one vector run both ways
@@ -298,7 +308,12 @@ async def asyncio_detailed(
     `baseConfig`, `params`) returns the same `jobId` (idempotent) while the platform computes it
     with the same engine; after an engine upgrade it is a new job, computed again. Two
     different `params` vectors over one prepare are two different jobs, and `9` and `9.0` are
-    the same one.
+    the same one. Two different `attachContext` maps over one prepare are two different jobs, and
+    the same entries in another order are the same one; a request without `attachContext` has the
+    `jobId` it always had.
+
+    Optionally takes `attachContext`: the text the strategy reads in `onAttach`, as it reads a
+    notice's `data` in a live run. See `AttachContext`.
 
     The re-run is an independent execution rather than a replay of the sweep trial — the two
     paths do not share a simulator — but they are pinned to agree: one vector run both ways
@@ -385,7 +400,12 @@ async def asyncio(
     `baseConfig`, `params`) returns the same `jobId` (idempotent) while the platform computes it
     with the same engine; after an engine upgrade it is a new job, computed again. Two
     different `params` vectors over one prepare are two different jobs, and `9` and `9.0` are
-    the same one.
+    the same one. Two different `attachContext` maps over one prepare are two different jobs, and
+    the same entries in another order are the same one; a request without `attachContext` has the
+    `jobId` it always had.
+
+    Optionally takes `attachContext`: the text the strategy reads in `onAttach`, as it reads a
+    notice's `data` in a live run. See `AttachContext`.
 
     The re-run is an independent execution rather than a replay of the sweep trial — the two
     paths do not share a simulator — but they are pinned to agree: one vector run both ways
