@@ -181,6 +181,11 @@ def test_api_key_expiry_roundtrips_on_token_and_account() -> None:
             "maxTotalStorageBytes": 4096,
             "_links": {"self": {"href": "/v1/account"}, "usage": {"href": "/v1/account/usage"}},
             "apiKeyExpiresAt": "2026-12-05T10:05:00Z",
+            "maxLiveRuns": 0,
+            "maxDetachedRuns": 0,
+            "sandboxMinMinutes": 1440,
+            "maxDexPools": 0,
+            "liveInstrumentWildcard": False,
         }
     )
     assert account.max_cex_import_range_hours == 168

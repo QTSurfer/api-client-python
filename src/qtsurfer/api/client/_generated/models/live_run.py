@@ -41,7 +41,8 @@ class LiveRun:
             stage (LiveRunStage): A new run starts `SANDBOX`, a trial of `sandboxMinutes` minutes at least, and never more
                 than 24 hours, in which it is compared against a second execution and checked for resource use and stability. A
                 run that passes moves to `LIVE` automatically when the trial is over. A run of a strategy that an earlier run of
-                yours already took through the trial starts `LIVE`, unless you started it with `sandbox: true`.
+                yours already took through the trial starts `LIVE`, unless you started it with `sandbox: true`. In upper case
+                here: the `stage` of a signal (`LiveSignal`) names the same two stages in lower case, `sandbox` and `live`.
             state (str): The run's health right now: `STARTING` (the platform has not reported on it yet), `WAITING`
                 (running with no market-data source attached: it holds no place on the platform until you attach one),
                 `RUNNING`, `LAGGING` (behind the market data, usually while catching up; clears by itself), `HUNG` (stuck inside
@@ -86,10 +87,12 @@ class LiveRun:
                 it from the start: the verdict of the earlier run it relies on, with `inheritedFrom` naming that run. `passed`
                 is the verdict; the rest is diagnostic detail whose shape is not yet stabilized as public API: treat it as
                 opaque.
-            paper (LivePaperConfig | Unset): Paper trading for this run: the same economics as a backtest's `baseConfig`
-                (same fields,
-                defaults and limits), plus `output` and `accounts`. An empty object takes every default.
-                `emulator` takes the same object as a sweep's `baseConfig`.
+            paper (LivePaperConfig | Unset): Paper trading for this run: the fields of a backtest's `baseConfig`, meaning
+                the same, plus
+                `output` and `accounts`. An empty object takes every default. A few defaults and limits are
+                a paper run's own, and each field says which: the upper bound of `initialFunding`, the
+                default of `percentAmountToLock`, which depends on `accounts`, and what an omitted
+                `emulator` does. `emulator` takes the same object as a sweep's `baseConfig`.
                 By default each quote currency the run trades gets its own simulated account, opened with
                 `initialFunding` in that currency; with `accounts: instrument` each instrument gets one
                 instead. Accounts are never added together. As returned on a run, the block is

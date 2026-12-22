@@ -33,6 +33,16 @@ class SweepProgress:
             not_started (int): Units that have not reported anything yet. Covers both work still waiting behind other work
                 and work that stopped before it began, which is why a sweep with a persistent value here and a rising
                 `stalledSeconds` is worth looking at.
+            completed (int | Unset): Runs that finished with a result (the same number as `done`). With `failed` and
+                `cancelled` it says how a sweep ended, run by run: on a finished sweep the three add up to `total`; while it
+                runs, or while a cancelled one still finishes the runs in flight, they add up to less. Absent on a walk-forward
+                sweep.
+            failed (int | Unset): Runs that will not give a result because they failed: those that aborted (`aborted`) and
+                those of a shard that failed. On a sweep that ended `PARTIAL` it is every run without a result. Absent on a
+                walk-forward sweep.
+            cancelled (int | Unset): Runs that did not run because the sweep was cancelled. `0` until a cancelled sweep has
+                finished the runs it had in flight (`pendingShards` is `0`), and on any sweep that was not cancelled. Absent on
+                a walk-forward sweep.
             stalled_seconds (int | Unset): Seconds since anything last advanced. Omitted on a finished sweep, where it would
                 only measure how long ago it finished, and on sweeps submitted before this field existed.
             eta_seconds (int | Unset): Rough seconds remaining, extrapolated from the rate observed so far and assuming
@@ -51,6 +61,9 @@ class SweepProgress:
     failed_shards: int
     retrying: int
     not_started: int
+    completed: int | Unset = UNSET
+    failed: int | Unset = UNSET
+    cancelled: int | Unset = UNSET
     stalled_seconds: int | Unset = UNSET
     eta_seconds: int | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -72,6 +85,12 @@ class SweepProgress:
 
         not_started = self.not_started
 
+        completed = self.completed
+
+        failed = self.failed
+
+        cancelled = self.cancelled
+
         stalled_seconds = self.stalled_seconds
 
         eta_seconds = self.eta_seconds
@@ -90,6 +109,12 @@ class SweepProgress:
                 "notStarted": not_started,
             }
         )
+        if completed is not UNSET:
+            field_dict["completed"] = completed
+        if failed is not UNSET:
+            field_dict["failed"] = failed
+        if cancelled is not UNSET:
+            field_dict["cancelled"] = cancelled
         if stalled_seconds is not UNSET:
             field_dict["stalledSeconds"] = stalled_seconds
         if eta_seconds is not UNSET:
@@ -116,6 +141,12 @@ class SweepProgress:
 
         not_started = d.pop("notStarted")
 
+        completed = d.pop("completed", UNSET)
+
+        failed = d.pop("failed", UNSET)
+
+        cancelled = d.pop("cancelled", UNSET)
+
         stalled_seconds = d.pop("stalledSeconds", UNSET)
 
         eta_seconds = d.pop("etaSeconds", UNSET)
@@ -129,6 +160,9 @@ class SweepProgress:
             failed_shards=failed_shards,
             retrying=retrying,
             not_started=not_started,
+            completed=completed,
+            failed=failed,
+            cancelled=cancelled,
             stalled_seconds=stalled_seconds,
             eta_seconds=eta_seconds,
         )

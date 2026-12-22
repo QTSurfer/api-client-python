@@ -353,6 +353,10 @@ case-insensitive and spaces around them are ignored (`btc/usdt` is the same as `
 pair syntax is rejected when the run starts. The returned `LiveSource.instruments` tells you what
 the run actually reads.
 
+Read all tiers without credentials with `api.account.list_plans`. Use
+`api.backtesting.validate_sweep` to check a prepared sweep body without submitting a job.
+Its result reports grid size, total runs, effective shards and out-of-range offsets.
+
 `Account.max_sweep_cartesian` reports the account's maximum Cartesian sweep grid size. Live-run
 responses also expose optional `reason` text when a run stops or fails.
 

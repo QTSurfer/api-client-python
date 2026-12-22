@@ -17,12 +17,20 @@ class ExecuteSweepGroupResultProgress:
         datasets_done (int): The datasets whose sweep has ended, however it ended.
         datasets (int): The datasets of the group.
         runs_done (int): Runs finished across the sweeps of all datasets.
+        runs_completed (int): Runs with a result, across the datasets whose sweep has ended. With `runsFailed` and
+            `runsCancelled` it says how the group ended: once every dataset's sweep has ended the three add up to `runs`;
+            before, to less, as a dataset counts only once its sweep ends.
+        runs_failed (int): Runs without a result because they failed, across the datasets whose sweep has ended.
+        runs_cancelled (int): Runs of the datasets whose sweep was cancelled; each counts all of its runs here.
         runs (int): The runs of the whole group, `gridSize` times `datasets`.
     """
 
     datasets_done: int
     datasets: int
     runs_done: int
+    runs_completed: int
+    runs_failed: int
+    runs_cancelled: int
     runs: int
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -33,6 +41,12 @@ class ExecuteSweepGroupResultProgress:
 
         runs_done = self.runs_done
 
+        runs_completed = self.runs_completed
+
+        runs_failed = self.runs_failed
+
+        runs_cancelled = self.runs_cancelled
+
         runs = self.runs
 
         field_dict: dict[str, Any] = {}
@@ -42,6 +56,9 @@ class ExecuteSweepGroupResultProgress:
                 "datasetsDone": datasets_done,
                 "datasets": datasets,
                 "runsDone": runs_done,
+                "runsCompleted": runs_completed,
+                "runsFailed": runs_failed,
+                "runsCancelled": runs_cancelled,
                 "runs": runs,
             }
         )
@@ -57,12 +74,21 @@ class ExecuteSweepGroupResultProgress:
 
         runs_done = d.pop("runsDone")
 
+        runs_completed = d.pop("runsCompleted")
+
+        runs_failed = d.pop("runsFailed")
+
+        runs_cancelled = d.pop("runsCancelled")
+
         runs = d.pop("runs")
 
         execute_sweep_group_result_progress = cls(
             datasets_done=datasets_done,
             datasets=datasets,
             runs_done=runs_done,
+            runs_completed=runs_completed,
+            runs_failed=runs_failed,
+            runs_cancelled=runs_cancelled,
             runs=runs,
         )
 

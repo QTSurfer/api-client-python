@@ -31,16 +31,16 @@ class ExecuteSweepGroupResult:
             'swp_95e47a7f0966ce11', 'status': 'COMPLETED'}, {'datasetId': 'ds_8e2b4f19c6a03d7e', 'versionId':
             'dsv_1c7a90d2e48b3f56', 'name': 'ETH 1m', 'instrument': 'ETH/USDT', 'from': '2026-03-01T00:00:00Z', 'to':
             '2026-03-07T00:00:00Z', 'requestId': '9fQb2LrD...', 'sweepId': 'swp_3c1b7e90a4d25f68', 'status': 'COMPLETED'}],
-            'progress': {'datasetsDone': 2, 'datasets': 2, 'runsDone': 88, 'runs': 88}, 'leaderboardSize': 44, 'truncated':
-            False, 'leaderboard': [{'rank': 1, 'gridIx': 30, 'params': {'rsiPeriod': 22, 'useTrendFilter': True},
-            'datasets': 2, 'entries': 2, 'wins': 2, 'winRate': 1, 'totalPnlPct': 3.1, 'aborted': False, 'byDataset':
-            [{'datasetId': 'ds_3f9a1c2e7b0d4a5f', 'trades': 58, 'entered': True, 'pnlPct': 1.9, 'pnl': 190.0, 'aborted':
-            False}, {'datasetId': 'ds_8e2b4f19c6a03d7e', 'trades': 41, 'entered': True, 'pnlPct': 1.2, 'pnl': 120.0,
-            'aborted': False}]}, {'rank': 2, 'gridIx': 12, 'params': {'rsiPeriod': 13, 'useTrendFilter': True}, 'datasets':
-            2, 'entries': 2, 'wins': 1, 'winRate': 0.5, 'profitRatio': 2.5, 'totalPnlPct': 1.8, 'aborted': False,
-            'byDataset': [{'datasetId': 'ds_3f9a1c2e7b0d4a5f', 'trades': 64, 'entered': True, 'pnlPct': 3.0, 'pnl': 300.0,
-            'aborted': False}, {'datasetId': 'ds_8e2b4f19c6a03d7e', 'trades': 37, 'entered': True, 'pnlPct': -1.2, 'pnl':
-            -120.0, 'aborted': False}]}]}
+            'progress': {'datasetsDone': 2, 'datasets': 2, 'runsDone': 88, 'runsCompleted': 86, 'runsFailed': 2,
+            'runsCancelled': 0, 'runs': 88}, 'leaderboardSize': 44, 'truncated': False, 'leaderboard': [{'rank': 1,
+            'gridIx': 30, 'params': {'rsiPeriod': 22, 'useTrendFilter': True}, 'datasets': 2, 'entries': 2, 'wins': 2,
+            'winRate': 1, 'totalPnlPct': 3.1, 'aborted': False, 'byDataset': [{'datasetId': 'ds_3f9a1c2e7b0d4a5f', 'trades':
+            58, 'entered': True, 'pnlPct': 1.9, 'pnl': 1.9, 'aborted': False}, {'datasetId': 'ds_8e2b4f19c6a03d7e',
+            'trades': 41, 'entered': True, 'pnlPct': 1.2, 'pnl': 1.2, 'aborted': False}]}, {'rank': 2, 'gridIx': 12,
+            'params': {'rsiPeriod': 13, 'useTrendFilter': True}, 'datasets': 2, 'entries': 2, 'wins': 1, 'winRate': 0.5,
+            'profitRatio': 2.5, 'totalPnlPct': 1.8, 'aborted': False, 'byDataset': [{'datasetId': 'ds_3f9a1c2e7b0d4a5f',
+            'trades': 64, 'entered': True, 'pnlPct': 3.0, 'pnl': 3.0, 'aborted': False}, {'datasetId':
+            'ds_8e2b4f19c6a03d7e', 'trades': 37, 'entered': True, 'pnlPct': -1.2, 'pnl': -1.2, 'aborted': False}]}]}
 
     Attributes:
         group_id (str):  Example: grp_5d1e0b7c93a24f68.

@@ -45,7 +45,7 @@ class StartLiveRequest:
             on to others, can open as a plain WebSocket to receive this run's signals as they are produced, one JSON
             text frame per signal, with none of the live-execution protocol around it. The URL comes back as
             `streamUrl` in the response to this call. Available from the `sandbox` stage on, on the plans that may
-            broadcast; any other plan gets `429`. It can be asked for **only when the run is started** (not added
+            broadcast; any other plan gets `402`. It can be asked for **only when the run is started** (not added
             later), and it also turns `relay` on. See the "Live execution" guide, "A plain WebSocket stream of a run".
              Default: False.
         store_signals (bool | Unset): Record the signals of each source you attach to this run into files you can
@@ -78,10 +78,12 @@ class StartLiveRequest:
             See the "Live execution" guide, "How long the sandbox lasts".
         name (str | Unset):
         description (str | Unset):
-        paper (LivePaperConfig | Unset): Paper trading for this run: the same economics as a backtest's `baseConfig`
-            (same fields,
-            defaults and limits), plus `output` and `accounts`. An empty object takes every default.
-            `emulator` takes the same object as a sweep's `baseConfig`.
+        paper (LivePaperConfig | Unset): Paper trading for this run: the fields of a backtest's `baseConfig`, meaning
+            the same, plus
+            `output` and `accounts`. An empty object takes every default. A few defaults and limits are
+            a paper run's own, and each field says which: the upper bound of `initialFunding`, the
+            default of `percentAmountToLock`, which depends on `accounts`, and what an omitted
+            `emulator` does. `emulator` takes the same object as a sweep's `baseConfig`.
             By default each quote currency the run trades gets its own simulated account, opened with
             `initialFunding` in that currency; with `accounts: instrument` each instrument gets one
             instead. Accounts are never added together. As returned on a run, the block is

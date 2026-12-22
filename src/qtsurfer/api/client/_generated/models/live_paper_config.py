@@ -19,9 +19,11 @@ T = TypeVar("T", bound="LivePaperConfig")
 
 @_attrs_define
 class LivePaperConfig:
-    """Paper trading for this run: the same economics as a backtest's `baseConfig` (same fields,
-    defaults and limits), plus `output` and `accounts`. An empty object takes every default.
-    `emulator` takes the same object as a sweep's `baseConfig`.
+    """Paper trading for this run: the fields of a backtest's `baseConfig`, meaning the same, plus
+    `output` and `accounts`. An empty object takes every default. A few defaults and limits are
+    a paper run's own, and each field says which: the upper bound of `initialFunding`, the
+    default of `percentAmountToLock`, which depends on `accounts`, and what an omitted
+    `emulator` does. `emulator` takes the same object as a sweep's `baseConfig`.
     By default each quote currency the run trades gets its own simulated account, opened with
     `initialFunding` in that currency; with `accounts: instrument` each instrument gets one
     instead. Accounts are never added together. As returned on a run, the block is
@@ -59,8 +61,9 @@ class LivePaperConfig:
                 - `classic`: the default execution with a choice of fee model and slippage.
                 - `amm`: orders are priced against a DEX pool, so their size moves the price they get. The
                   pool's own fees apply and are charged in the quote asset: leave `feeRate`, `buyFeeRate`,
-                  `sellFeeRate` and `feeLeg` out (a rate other than the default, or `feeLeg: BASE`, is `400`;
-                  the default values are accepted and have no effect).
+                  `sellFeeRate` and `feeLeg` out (`feeRate` at its default and `feeLeg` as `RECEIVED` or
+                  `QUOTE` are accepted and have no effect; any `buyFeeRate` or `sellFeeRate`, any other
+                  `feeRate` and `feeLeg: BASE` are `400`).
                 - `auto`: picks one from the kind of venue. `venue: cex` is `classic`; `venue: dex` with a
                   `protocol` is `amm` for that pool, and the rules of `amm` apply.
 

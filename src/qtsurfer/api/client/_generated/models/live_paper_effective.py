@@ -38,8 +38,9 @@ class LivePaperEffective:
                 - `classic`: the default execution with a choice of fee model and slippage.
                 - `amm`: orders are priced against a DEX pool, so their size moves the price they get. The
                   pool's own fees apply and are charged in the quote asset: leave `feeRate`, `buyFeeRate`,
-                  `sellFeeRate` and `feeLeg` out (a rate other than the default, or `feeLeg: BASE`, is `400`;
-                  the default values are accepted and have no effect).
+                  `sellFeeRate` and `feeLeg` out (`feeRate` at its default and `feeLeg` as `RECEIVED` or
+                  `QUOTE` are accepted and have no effect; any `buyFeeRate` or `sellFeeRate`, any other
+                  `feeRate` and `feeLeg: BASE` are `400`).
                 - `auto`: picks one from the kind of venue. `venue: cex` is `classic`; `venue: dex` with a
                   `protocol` is `amm` for that pool, and the rules of `amm` apply.
 

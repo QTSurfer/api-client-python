@@ -30,7 +30,8 @@ class LivePaperAccount:
             equity (float): Latest recorded equity — see `equityKind`.
             realised_pnl (float): Sum of the PnL of the closed trades.
             trades (int): Closed trades.
-            gaps (int): Times open positions were lost because the run was restarted with them open.
+            gaps (int): Times open positions were lost because the run was restarted, or promoted from the sandbox to
+                `live`, with them open.
             open_positions (list[LivePaperPosition]):
             instrument (str | Unset): With `accounts: instrument`, the instrument the account is: `currency` is then its
                 quote and several accounts can share it. Absent for the shared account of a currency. Such an account has no

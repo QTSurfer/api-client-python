@@ -39,6 +39,8 @@ class LiveRunSummary:
                 more than 24 hours, in which it is compared against a second execution and checked for resource use and
                 stability. A run that passes moves to `LIVE` automatically when the trial is over. A run of a strategy that an
                 earlier run of yours already took through the trial starts `LIVE`, unless you started it with `sandbox: true`.
+                In upper case here: the `stage` of a signal (`LiveSignal`) names the same two stages in lower case, `sandbox`
+                and `live`.
             state (str): The run's health right now: `STARTING` (the platform has not reported on it yet), `WAITING`
                 (running with no market-data source attached: it holds no place on the platform until you attach one),
                 `RUNNING`, `LAGGING` (behind the market data, usually while catching up; clears by itself), `HUNG` (stuck inside

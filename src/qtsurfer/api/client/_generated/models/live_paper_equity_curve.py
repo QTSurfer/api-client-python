@@ -31,7 +31,7 @@ class LivePaperEquityCurve:
                 cumulative `realisedPnl` from 0, or its `totalPnl` (the realised PnL plus the unrealised value of its open
                 position). The shape names its values `equity` in every case.
             gaps (list[int]): Market times (epoch ms, oldest first) at which open positions were lost because the run was
-                restarted with them open. A gap is not a point of the curve and is not counted in `meta`.
+                restarted or promoted with them open. A gap is not a point of the curve and is not counted in `meta`.
             points (list[EquityPoint] | Unset): Present when `meta.outMode` is `ARRAY` and the curve is inline (not a
                 pointer).
             timestamps (list[int] | Unset): Present when `meta.outMode` is `SHORT` and the curve is inline (not a pointer).

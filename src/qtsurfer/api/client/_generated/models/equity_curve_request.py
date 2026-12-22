@@ -29,9 +29,11 @@ class EquityCurveRequest:
                 equity}, ...]`; `SHORT` is `{timestamps: [...], equities: [...]}` (parallel arrays, no repeated key text). The
                 one schema shared by every place `outMode` appears, request or response, so the two cannot drift to different
                 value sets. Default: EquityCurveOutMode.ARRAY.
-            mode (EquityCurveRequestMode | Unset): Which trials keep their per-point equity curve. `auto` retains curves
-                only while the accumulated size stays within server limits; `topN`/`topPct` retain curves for the best-ranked
-                trials explicitly; `none` retains no curves. Default: EquityCurveRequestMode.AUTO.
+            mode (EquityCurveRequestMode | Unset): Which trials keep their per-point equity curve. `topN` and `topPct`
+                retain the curves of the trials you ask for. `auto`, the default, retains none, exactly as `none` does: a sweep
+                submitted without `equityCurve`, or with `mode: auto`, has no `equityCurve` on any row and `GET
+                .../runs/{runIx}/equityCurve` answers `404` for every trial. To have curves, ask for `topN` or `topPct`.
+                Default: EquityCurveRequestMode.AUTO.
             n (int | Unset): Trial count to retain when mode is topN.
             max_pct (float | Unset): Top percentage of trials to retain when mode is topPct.
     """

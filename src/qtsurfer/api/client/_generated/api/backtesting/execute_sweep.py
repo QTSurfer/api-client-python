@@ -121,9 +121,11 @@ def sync_detailed(
     question than a leaderboard: not \"which parameters won\", but \"does re-optimizing this
     periodically actually work\". Omit the block and nothing changes, including the response.
 
-    The cost is the reason it is opt-in rather than always on: F folds × N vectors, so a
-    4-fold run over a 500-point grid is 2004 backtests where the plain sweep is 500. The
-    request is rejected when `folds × totalRuns` exceeds the server's sweep budget.
+    The cost is the reason it is opt-in rather than always on: F folds × (N vectors + 1), the
+    grid on each fold's window plus one more run, its winner on the window after it. So a
+    4-fold run over a 500-point grid is 4 × 501 = 2004 backtests where the plain sweep is 500.
+    The request is rejected when `folds × grid size` exceeds the platform's ceiling on the runs
+    of one sweep.
 
     Supplying `offsets` runs the same grid at several late attaches in one sweep, and ranks each
     parameter vector by how it did at its worst offset. It costs the grid times the number of
@@ -199,9 +201,11 @@ def sync(
     question than a leaderboard: not \"which parameters won\", but \"does re-optimizing this
     periodically actually work\". Omit the block and nothing changes, including the response.
 
-    The cost is the reason it is opt-in rather than always on: F folds × N vectors, so a
-    4-fold run over a 500-point grid is 2004 backtests where the plain sweep is 500. The
-    request is rejected when `folds × totalRuns` exceeds the server's sweep budget.
+    The cost is the reason it is opt-in rather than always on: F folds × (N vectors + 1), the
+    grid on each fold's window plus one more run, its winner on the window after it. So a
+    4-fold run over a 500-point grid is 4 × 501 = 2004 backtests where the plain sweep is 500.
+    The request is rejected when `folds × grid size` exceeds the platform's ceiling on the runs
+    of one sweep.
 
     Supplying `offsets` runs the same grid at several late attaches in one sweep, and ranks each
     parameter vector by how it did at its worst offset. It costs the grid times the number of
@@ -272,9 +276,11 @@ async def asyncio_detailed(
     question than a leaderboard: not \"which parameters won\", but \"does re-optimizing this
     periodically actually work\". Omit the block and nothing changes, including the response.
 
-    The cost is the reason it is opt-in rather than always on: F folds × N vectors, so a
-    4-fold run over a 500-point grid is 2004 backtests where the plain sweep is 500. The
-    request is rejected when `folds × totalRuns` exceeds the server's sweep budget.
+    The cost is the reason it is opt-in rather than always on: F folds × (N vectors + 1), the
+    grid on each fold's window plus one more run, its winner on the window after it. So a
+    4-fold run over a 500-point grid is 4 × 501 = 2004 backtests where the plain sweep is 500.
+    The request is rejected when `folds × grid size` exceeds the platform's ceiling on the runs
+    of one sweep.
 
     Supplying `offsets` runs the same grid at several late attaches in one sweep, and ranks each
     parameter vector by how it did at its worst offset. It costs the grid times the number of
@@ -348,9 +354,11 @@ async def asyncio(
     question than a leaderboard: not \"which parameters won\", but \"does re-optimizing this
     periodically actually work\". Omit the block and nothing changes, including the response.
 
-    The cost is the reason it is opt-in rather than always on: F folds × N vectors, so a
-    4-fold run over a 500-point grid is 2004 backtests where the plain sweep is 500. The
-    request is rejected when `folds × totalRuns` exceeds the server's sweep budget.
+    The cost is the reason it is opt-in rather than always on: F folds × (N vectors + 1), the
+    grid on each fold's window plus one more run, its winner on the window after it. So a
+    4-fold run over a 500-point grid is 4 × 501 = 2004 backtests where the plain sweep is 500.
+    The request is rejected when `folds × grid size` exceeds the platform's ceiling on the runs
+    of one sweep.
 
     Supplying `offsets` runs the same grid at several late attaches in one sweep, and ranks each
     parameter vector by how it did at its worst offset. It costs the grid times the number of

@@ -104,9 +104,10 @@ def sync_detailed(
 ) -> Response[EquityCurveResult | InsufficientScopeError | ResponseError]:
     """Get one sweep trial's equity curve
 
-     The resource a leaderboard row's `equityCurve.url` points at — only reachable when that
-    trial's curve was actually selected (`equityCurve.mode: topN` or `topPct` on the sweep
-    submission, and this trial ranked among the winners). Returns the exact same
+     The resource a leaderboard row's `equityCurve.url` points at — only reachable when the sweep
+    retained curves (`equityCurve.mode: topN` or `topPct` on the submission) and this trial
+    completed with trades. A sweep with `mode: auto`, the default, or `none` retains none, and
+    this answers `404` for every one of its trials. Returns the exact same
     `{points|timestamps+equities, meta}` shape a plain backtest's inline `equityCurve` carries.
 
     Query params reshape the response the same way a plain backtest's `equityCurve` options do.
@@ -183,9 +184,10 @@ def sync(
 ) -> EquityCurveResult | InsufficientScopeError | ResponseError | None:
     """Get one sweep trial's equity curve
 
-     The resource a leaderboard row's `equityCurve.url` points at — only reachable when that
-    trial's curve was actually selected (`equityCurve.mode: topN` or `topPct` on the sweep
-    submission, and this trial ranked among the winners). Returns the exact same
+     The resource a leaderboard row's `equityCurve.url` points at — only reachable when the sweep
+    retained curves (`equityCurve.mode: topN` or `topPct` on the submission) and this trial
+    completed with trades. A sweep with `mode: auto`, the default, or `none` retains none, and
+    this answers `404` for every one of its trials. Returns the exact same
     `{points|timestamps+equities, meta}` shape a plain backtest's inline `equityCurve` carries.
 
     Query params reshape the response the same way a plain backtest's `equityCurve` options do.
@@ -257,9 +259,10 @@ async def asyncio_detailed(
 ) -> Response[EquityCurveResult | InsufficientScopeError | ResponseError]:
     """Get one sweep trial's equity curve
 
-     The resource a leaderboard row's `equityCurve.url` points at — only reachable when that
-    trial's curve was actually selected (`equityCurve.mode: topN` or `topPct` on the sweep
-    submission, and this trial ranked among the winners). Returns the exact same
+     The resource a leaderboard row's `equityCurve.url` points at — only reachable when the sweep
+    retained curves (`equityCurve.mode: topN` or `topPct` on the submission) and this trial
+    completed with trades. A sweep with `mode: auto`, the default, or `none` retains none, and
+    this answers `404` for every one of its trials. Returns the exact same
     `{points|timestamps+equities, meta}` shape a plain backtest's inline `equityCurve` carries.
 
     Query params reshape the response the same way a plain backtest's `equityCurve` options do.
@@ -334,9 +337,10 @@ async def asyncio(
 ) -> EquityCurveResult | InsufficientScopeError | ResponseError | None:
     """Get one sweep trial's equity curve
 
-     The resource a leaderboard row's `equityCurve.url` points at — only reachable when that
-    trial's curve was actually selected (`equityCurve.mode: topN` or `topPct` on the sweep
-    submission, and this trial ranked among the winners). Returns the exact same
+     The resource a leaderboard row's `equityCurve.url` points at — only reachable when the sweep
+    retained curves (`equityCurve.mode: topN` or `topPct` on the submission) and this trial
+    completed with trades. A sweep with `mode: auto`, the default, or `none` retains none, and
+    this answers `404` for every one of its trials. Returns the exact same
     `{points|timestamps+equities, meta}` shape a plain backtest's inline `equityCurve` carries.
 
     Query params reshape the response the same way a plain backtest's `equityCurve` options do.

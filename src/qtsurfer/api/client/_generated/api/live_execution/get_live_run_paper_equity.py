@@ -163,9 +163,9 @@ def sync_detailed(
     the life of the run, so unlike signals it has no moving window.
 
     It is one series of running equity: the value after every closed trade and, periodically
-    while positions are open, the value marked to market. Where the run was
-    restarted with positions open, those positions are not carried over, so the curve has no
-    value there: that moment is listed in `gaps` and is not a point of the curve.
+    while positions are open, the value marked to market. Where positions open at a restart
+    or a promotion were lost, the curve has no value there: that moment is listed in `gaps`
+    and is not a point of the curve.
 
     A run has one account per quote currency and accounts are never summed. `currency` chooses
     the account; it may be left out only when the run has a single account, or none yet (an
@@ -291,9 +291,9 @@ def sync(
     the life of the run, so unlike signals it has no moving window.
 
     It is one series of running equity: the value after every closed trade and, periodically
-    while positions are open, the value marked to market. Where the run was
-    restarted with positions open, those positions are not carried over, so the curve has no
-    value there: that moment is listed in `gaps` and is not a point of the curve.
+    while positions are open, the value marked to market. Where positions open at a restart
+    or a promotion were lost, the curve has no value there: that moment is listed in `gaps`
+    and is not a point of the curve.
 
     A run has one account per quote currency and accounts are never summed. `currency` chooses
     the account; it may be left out only when the run has a single account, or none yet (an
@@ -414,9 +414,9 @@ async def asyncio_detailed(
     the life of the run, so unlike signals it has no moving window.
 
     It is one series of running equity: the value after every closed trade and, periodically
-    while positions are open, the value marked to market. Where the run was
-    restarted with positions open, those positions are not carried over, so the curve has no
-    value there: that moment is listed in `gaps` and is not a point of the curve.
+    while positions are open, the value marked to market. Where positions open at a restart
+    or a promotion were lost, the curve has no value there: that moment is listed in `gaps`
+    and is not a point of the curve.
 
     A run has one account per quote currency and accounts are never summed. `currency` chooses
     the account; it may be left out only when the run has a single account, or none yet (an
@@ -540,9 +540,9 @@ async def asyncio(
     the life of the run, so unlike signals it has no moving window.
 
     It is one series of running equity: the value after every closed trade and, periodically
-    while positions are open, the value marked to market. Where the run was
-    restarted with positions open, those positions are not carried over, so the curve has no
-    value there: that moment is listed in `gaps` and is not a point of the curve.
+    while positions are open, the value marked to market. Where positions open at a restart
+    or a promotion were lost, the curve has no value there: that moment is listed in `gaps`
+    and is not a point of the curve.
 
     A run has one account per quote currency and accounts are never summed. `currency` chooses
     the account; it may be left out only when the run has a single account, or none yet (an

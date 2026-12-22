@@ -6,6 +6,7 @@ from .account_links import AccountLinks
 from .account_usage import AccountUsage
 from .account_usage_links import AccountUsageLinks
 from .attach_context import AttachContext
+from .attach_context_text import AttachContextText
 from .attach_live_source_request import AttachLiveSourceRequest
 from .auth_token_error import AuthTokenError
 from .auth_token_error_code import AuthTokenErrorCode
@@ -214,6 +215,8 @@ from .live_run_compact_stage import LiveRunCompactStage
 from .live_run_compact_visibility import LiveRunCompactVisibility
 from .live_run_desired import LiveRunDesired
 from .live_run_detail import LiveRunDetail
+from .live_run_feed import LiveRunFeed
+from .live_run_feed_subscriptions_item import LiveRunFeedSubscriptionsItem
 from .live_run_gate import LiveRunGate
 from .live_run_paper_figure import LiveRunPaperFigure
 from .live_run_paper_figure_account_mode import LiveRunPaperFigureAccountMode
@@ -250,6 +253,8 @@ from .minted_signal_code import MintedSignalCode
 from .notice import Notice
 from .notice_provenance import NoticeProvenance
 from .paper_run_info import PaperRunInfo
+from .plan import Plan
+from .plan_list import PlanList
 from .plan_required_error import PlanRequiredError
 from .pool_detail import PoolDetail
 from .pool_links import PoolLinks
@@ -343,6 +348,8 @@ from .sweep_spec_request import SweepSpecRequest
 from .sweep_spec_request_objective import SweepSpecRequestObjective
 from .sweep_spec_request_params import SweepSpecRequestParams
 from .sweep_spec_request_sampler import SweepSpecRequestSampler
+from .sweep_validation import SweepValidation
+from .sweep_validation_out_of_range_item import SweepValidationOutOfRangeItem
 from .update_live_params_request import UpdateLiveParamsRequest
 from .update_live_params_request_params import UpdateLiveParamsRequestParams
 from .update_live_request import UpdateLiveRequest
@@ -362,6 +369,7 @@ __all__ = (
     "AccountUsage",
     "AccountUsageLinks",
     "AttachContext",
+    "AttachContextText",
     "AttachLiveSourceRequest",
     "AuthTokenError",
     "AuthTokenErrorCode",
@@ -570,6 +578,8 @@ __all__ = (
     "LiveRunCompactVisibility",
     "LiveRunDesired",
     "LiveRunDetail",
+    "LiveRunFeed",
+    "LiveRunFeedSubscriptionsItem",
     "LiveRunGate",
     "LiveRunPaperFigure",
     "LiveRunPaperFigureAccountMode",
@@ -606,6 +616,8 @@ __all__ = (
     "Notice",
     "NoticeProvenance",
     "PaperRunInfo",
+    "Plan",
+    "PlanList",
     "PlanRequiredError",
     "PoolDetail",
     "PoolLinks",
@@ -699,6 +711,8 @@ __all__ = (
     "SweepSpecRequestObjective",
     "SweepSpecRequestParams",
     "SweepSpecRequestSampler",
+    "SweepValidation",
+    "SweepValidationOutOfRangeItem",
     "UpdateLiveParamsRequest",
     "UpdateLiveParamsRequestParams",
     "UpdateLiveRequest",

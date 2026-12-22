@@ -129,7 +129,7 @@ def sync_detailed(
     the same entries in another order are the same one; a request without `attachContext` has the
     `jobId` it always had.
 
-    Optionally takes `attachContext`: the text the strategy reads in `onAttach`, as it reads a
+    Optionally takes `attachContext`: the data the strategy reads in `onAttach`, as it reads a
     notice's `data` in a live run. See `AttachContext`.
 
     The re-run is an independent execution rather than a replay of the sweep trial — the two
@@ -223,7 +223,7 @@ def sync(
     the same entries in another order are the same one; a request without `attachContext` has the
     `jobId` it always had.
 
-    Optionally takes `attachContext`: the text the strategy reads in `onAttach`, as it reads a
+    Optionally takes `attachContext`: the data the strategy reads in `onAttach`, as it reads a
     notice's `data` in a live run. See `AttachContext`.
 
     The re-run is an independent execution rather than a replay of the sweep trial — the two
@@ -312,7 +312,7 @@ async def asyncio_detailed(
     the same entries in another order are the same one; a request without `attachContext` has the
     `jobId` it always had.
 
-    Optionally takes `attachContext`: the text the strategy reads in `onAttach`, as it reads a
+    Optionally takes `attachContext`: the data the strategy reads in `onAttach`, as it reads a
     notice's `data` in a live run. See `AttachContext`.
 
     The re-run is an independent execution rather than a replay of the sweep trial — the two
@@ -404,7 +404,7 @@ async def asyncio(
     the same entries in another order are the same one; a request without `attachContext` has the
     `jobId` it always had.
 
-    Optionally takes `attachContext`: the text the strategy reads in `onAttach`, as it reads a
+    Optionally takes `attachContext`: the data the strategy reads in `onAttach`, as it reads a
     notice's `data` in a live run. See `AttachContext`.
 
     The re-run is an independent execution rather than a replay of the sweep trial — the two

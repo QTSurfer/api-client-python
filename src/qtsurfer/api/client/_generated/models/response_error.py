@@ -37,8 +37,18 @@ class ResponseError:
             | `INVALID_VALUE` | `400` | A number, a date or a name of the request could not be read. |
             | `INVALID_BODY` | `400` | The request body is not JSON. |
             | `WRONG_FIELD_TYPE` | `400` | A field of the body has a value of the wrong type. |
+            | `MISSING_FIELD` | `400` | A field the request needs is missing. |
+            | `VALUE_OUT_OF_RANGE` | `400` | A field holds a value outside what it accepts: too large, too small, too long,
+            too many entries. |
+            | `VALUE_NOT_ALLOWED` | `400` | A field holds a value it does not accept, or one that the rest of the request
+            rules out. |
             | `INTERNAL_ERROR` | `500` | A failure on our side; quote the reference in `message` when you ask for help. |
              Example: OUTSIDE_WINDOW.
+        field (str | Unset): The field of the request body the error is about, as a path with its parts separated by
+            `.` (`strategyId`, `walkForward.folds`, `baseConfig.feeRate`, `attachContext.risk`). Present
+            only on a `400` that is about one field; it comes with a `reason`. The `message` says the
+            same in words, so a client that does not read `field` loses nothing.
+             Example: strategyId.
         retryable (bool | Unset): Whether sending the same request again can succeed. `true` for `408`, `425`, `429` and
             every `5xx`; `false` for every other `4xx`, which fails the same way until the request
             changes: a field of the wrong type, a strategy that does not compile, a missing
@@ -52,6 +62,7 @@ class ResponseError:
     code: int
     message: str
     reason: str | Unset = UNSET
+    field: str | Unset = UNSET
     retryable: bool | Unset = UNSET
     next_: ErrorNextCall | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -62,6 +73,8 @@ class ResponseError:
         message = self.message
 
         reason = self.reason
+
+        field = self.field
 
         retryable = self.retryable
 
@@ -79,6 +92,8 @@ class ResponseError:
         )
         if reason is not UNSET:
             field_dict["reason"] = reason
+        if field is not UNSET:
+            field_dict["field"] = field
         if retryable is not UNSET:
             field_dict["retryable"] = retryable
         if next_ is not UNSET:
@@ -97,6 +112,8 @@ class ResponseError:
 
         reason = d.pop("reason", UNSET)
 
+        field = d.pop("field", UNSET)
+
         retryable = d.pop("retryable", UNSET)
 
         _next_ = d.pop("next", UNSET)
@@ -110,6 +127,7 @@ class ResponseError:
             code=code,
             message=message,
             reason=reason,
+            field=field,
             retryable=retryable,
             next_=next_,
         )

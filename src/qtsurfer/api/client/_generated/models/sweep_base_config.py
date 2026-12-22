@@ -20,7 +20,8 @@ T = TypeVar("T", bound="SweepBaseConfig")
 class SweepBaseConfig:
     """
     Attributes:
-        initial_funding (float | Unset):  Default: 100.0.
+        initial_funding (float | Unset): The funds the run starts with, in the quote currency of the instrument it
+            trades. Default: 100.0.
         fee_rate (float | Unset):  Default: 0.001.
         buy_fee_rate (float | Unset):
         sell_fee_rate (float | Unset):
@@ -35,8 +36,9 @@ class SweepBaseConfig:
             - `classic`: the default execution with a choice of fee model and slippage.
             - `amm`: orders are priced against a DEX pool, so their size moves the price they get. The
               pool's own fees apply and are charged in the quote asset: leave `feeRate`, `buyFeeRate`,
-              `sellFeeRate` and `feeLeg` out (a rate other than the default, or `feeLeg: BASE`, is `400`;
-              the default values are accepted and have no effect).
+              `sellFeeRate` and `feeLeg` out (`feeRate` at its default and `feeLeg` as `RECEIVED` or
+              `QUOTE` are accepted and have no effect; any `buyFeeRate` or `sellFeeRate`, any other
+              `feeRate` and `feeLeg: BASE` are `400`).
             - `auto`: picks one from the kind of venue. `venue: cex` is `classic`; `venue: dex` with a
               `protocol` is `amm` for that pool, and the rules of `amm` apply.
 

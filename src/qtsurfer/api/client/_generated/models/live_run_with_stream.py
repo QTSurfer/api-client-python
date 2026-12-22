@@ -14,6 +14,7 @@ from ..types import UNSET, Unset
 if TYPE_CHECKING:
     from ..models.live_attachment import LiveAttachment
     from ..models.live_paper_config import LivePaperConfig
+    from ..models.live_run_feed import LiveRunFeed
     from ..models.live_run_gate import LiveRunGate
     from ..models.live_run_params import LiveRunParams
     from ..models.live_run_stats import LiveRunStats
@@ -44,7 +45,8 @@ class LiveRunWithStream:
             stage (LiveRunStage): A new run starts `SANDBOX`, a trial of `sandboxMinutes` minutes at least, and never more
                 than 24 hours, in which it is compared against a second execution and checked for resource use and stability. A
                 run that passes moves to `LIVE` automatically when the trial is over. A run of a strategy that an earlier run of
-                yours already took through the trial starts `LIVE`, unless you started it with `sandbox: true`.
+                yours already took through the trial starts `LIVE`, unless you started it with `sandbox: true`. In upper case
+                here: the `stage` of a signal (`LiveSignal`) names the same two stages in lower case, `sandbox` and `live`.
             state (str): The run's health right now: `STARTING` (the platform has not reported on it yet), `WAITING`
                 (running with no market-data source attached: it holds no place on the platform until you attach one),
                 `RUNNING`, `LAGGING` (behind the market data, usually while catching up; clears by itself), `HUNG` (stuck inside
@@ -89,10 +91,12 @@ class LiveRunWithStream:
                 it from the start: the verdict of the earlier run it relies on, with `inheritedFrom` naming that run. `passed`
                 is the verdict; the rest is diagnostic detail whose shape is not yet stabilized as public API: treat it as
                 opaque.
-            paper (LivePaperConfig | Unset): Paper trading for this run: the same economics as a backtest's `baseConfig`
-                (same fields,
-                defaults and limits), plus `output` and `accounts`. An empty object takes every default.
-                `emulator` takes the same object as a sweep's `baseConfig`.
+            paper (LivePaperConfig | Unset): Paper trading for this run: the fields of a backtest's `baseConfig`, meaning
+                the same, plus
+                `output` and `accounts`. An empty object takes every default. A few defaults and limits are
+                a paper run's own, and each field says which: the upper bound of `initialFunding`, the
+                default of `percentAmountToLock`, which depends on `accounts`, and what an omitted
+                `emulator` does. `emulator` takes the same object as a sweep's `baseConfig`.
                 By default each quote currency the run trades gets its own simulated account, opened with
                 `initialFunding` in that currency; with `accounts: instrument` each instrument gets one
                 instead. Accounts are never added together. As returned on a run, the block is
@@ -116,6 +120,10 @@ class LiveRunWithStream:
                 `stream: true`, is wanted running, has not had its stream revoked, and your plan still lets you
                 broadcast; absent otherwise (a plan that lets you broadcast again gets the same URL back). Rotate
                 it with `POST /live/{runId}/stream` if it leaks, revoke it with `DELETE /live/{runId}/stream`.
+            feed (LiveRunFeed | Unset): What feeds the run: the signal channel subscriptions that deliver sources to it, and
+                whether
+                anything does. Only `GET /live/{runId}` and `GET /strategy/{strategyId}/live` carry it; absent
+                when it cannot be read at that moment, which does not change the run.
     """
 
     strategy_id: str
@@ -140,6 +148,7 @@ class LiveRunWithStream:
     warm_from: int | Unset = UNSET
     sandbox_minutes: int | Unset = UNSET
     stream_url: str | Unset = UNSET
+    feed: LiveRunFeed | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -201,6 +210,10 @@ class LiveRunWithStream:
 
         stream_url = self.stream_url
 
+        feed: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.feed, Unset):
+            feed = self.feed.to_dict()
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -240,6 +253,8 @@ class LiveRunWithStream:
             field_dict["sandboxMinutes"] = sandbox_minutes
         if stream_url is not UNSET:
             field_dict["streamUrl"] = stream_url
+        if feed is not UNSET:
+            field_dict["feed"] = feed
 
         return field_dict
 
@@ -247,6 +262,7 @@ class LiveRunWithStream:
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.live_attachment import LiveAttachment
         from ..models.live_paper_config import LivePaperConfig
+        from ..models.live_run_feed import LiveRunFeed
         from ..models.live_run_gate import LiveRunGate
         from ..models.live_run_params import LiveRunParams
         from ..models.live_run_stats import LiveRunStats
@@ -324,6 +340,13 @@ class LiveRunWithStream:
 
         stream_url = d.pop("streamUrl", UNSET)
 
+        _feed = d.pop("feed", UNSET)
+        feed: LiveRunFeed | Unset
+        if isinstance(_feed, Unset):
+            feed = UNSET
+        else:
+            feed = LiveRunFeed.from_dict(_feed)
+
         live_run_with_stream = cls(
             strategy_id=strategy_id,
             run_id=run_id,
@@ -347,6 +370,7 @@ class LiveRunWithStream:
             warm_from=warm_from,
             sandbox_minutes=sandbox_minutes,
             stream_url=stream_url,
+            feed=feed,
         )
 
         live_run_with_stream.additional_properties = d

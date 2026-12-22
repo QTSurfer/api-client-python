@@ -63,6 +63,17 @@ class Account:
                 resource type, since they all compete for the same underlying storage. See `GET
                 /account/usage`'s `storageBytesUsed` for your current usage against this number.
                  Example: 104857600.
+            max_live_runs (int): Maximum number of live runs your plan may have running at once, sandbox trials included.
+                Starting one past it is refused with `429` and `reason: PLAN_LIMIT`. `0` when your plan does not include live
+                runs.
+            max_detached_runs (int): Maximum number of live runs your plan may keep started with no source, waiting for one
+                (`POST /strategy/{strategyId}/live` without `sources`). `0` when your plan does not include them.
+            sandbox_min_minutes (int): The shortest sandbox trial of your plan, in minutes: the trial a live run gets when
+                its start asks for none, and the least `sandboxMinutes` may ask for. Example: 240.
+            max_dex_pools (int): Maximum number of decentralized exchange pools your live runs may read at once, across all
+                of them (a pool is one source of a run). `0` when your plan includes none.
+            live_instrument_wildcard (bool): Whether a live run of your plan may list the instruments `["*"]`, every
+                instrument of its exchange. When it is `true` there is no `maxLiveInstrumentsPerRun`.
             field_links (AccountLinks): HAL `_links` for `GET /account`
             api_key_expires_at (datetime.datetime | None | Unset): When the API key behind this token stops working, UTC.
                 Always in the answer; `null` when
@@ -102,6 +113,11 @@ class Account:
     max_datasets: int
     max_dataset_bytes: int
     max_total_storage_bytes: int
+    max_live_runs: int
+    max_detached_runs: int
+    sandbox_min_minutes: int
+    max_dex_pools: int
+    live_instrument_wildcard: bool
     field_links: AccountLinks
     api_key_expires_at: datetime.datetime | None | Unset = UNSET
     max_cex_history_days: int | Unset = UNSET
@@ -135,6 +151,16 @@ class Account:
         max_dataset_bytes = self.max_dataset_bytes
 
         max_total_storage_bytes = self.max_total_storage_bytes
+
+        max_live_runs = self.max_live_runs
+
+        max_detached_runs = self.max_detached_runs
+
+        sandbox_min_minutes = self.sandbox_min_minutes
+
+        max_dex_pools = self.max_dex_pools
+
+        live_instrument_wildcard = self.live_instrument_wildcard
 
         field_links = self.field_links.to_dict()
 
@@ -172,6 +198,11 @@ class Account:
                 "maxDatasets": max_datasets,
                 "maxDatasetBytes": max_dataset_bytes,
                 "maxTotalStorageBytes": max_total_storage_bytes,
+                "maxLiveRuns": max_live_runs,
+                "maxDetachedRuns": max_detached_runs,
+                "sandboxMinMinutes": sandbox_min_minutes,
+                "maxDexPools": max_dex_pools,
+                "liveInstrumentWildcard": live_instrument_wildcard,
                 "_links": field_links,
             }
         )
@@ -220,6 +251,16 @@ class Account:
 
         max_total_storage_bytes = d.pop("maxTotalStorageBytes")
 
+        max_live_runs = d.pop("maxLiveRuns")
+
+        max_detached_runs = d.pop("maxDetachedRuns")
+
+        sandbox_min_minutes = d.pop("sandboxMinMinutes")
+
+        max_dex_pools = d.pop("maxDexPools")
+
+        live_instrument_wildcard = d.pop("liveInstrumentWildcard")
+
         field_links = AccountLinks.from_dict(d.pop("_links"))
 
         def _parse_api_key_expires_at(data: object) -> datetime.datetime | None | Unset:
@@ -262,6 +303,11 @@ class Account:
             max_datasets=max_datasets,
             max_dataset_bytes=max_dataset_bytes,
             max_total_storage_bytes=max_total_storage_bytes,
+            max_live_runs=max_live_runs,
+            max_detached_runs=max_detached_runs,
+            sandbox_min_minutes=sandbox_min_minutes,
+            max_dex_pools=max_dex_pools,
+            live_instrument_wildcard=live_instrument_wildcard,
             field_links=field_links,
             api_key_expires_at=api_key_expires_at,
             max_cex_history_days=max_cex_history_days,

@@ -6,6 +6,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.128.104] — 2026-12-22
+
+### Added
+
+- Read public plan limits with `list_plans`, and see live limits on `get_account`.
+- Check a sweep without submitting it with `validate_sweep`. Inspect its run counts,
+  effective shards and out-of-range offsets.
+- Read completion counts, the funding currency, live feed information and field-level validation
+  errors from the corresponding typed responses.
+
+### Changed
+
+- Regenerate against OpenAPI 0.128.104. Notice data and attach context accept strings, numbers
+  and booleans. The server returns normalized strings and preserves key case.
+- A completed sweep keeps its terminal status when cancellation is requested. Read
+  `Retry-After` on a rate-limited response. An explicit pool emulator with no landing
+  defaults to `nextClose` for newly started paper runs.
+
 ## [0.128.101] — 2026-12-19
 
 ### Added

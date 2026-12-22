@@ -26,10 +26,12 @@ class SignalNoticeRequest:
             expired, the same `ref` makes a new notice.
         expires_in (int | Unset): Seconds the notice is worth acting on. A delivery not made by then is `EXPIRED`.
             Default: 300.
-        data (SignalNoticeRequestData | Unset): Anything else you want subscribers to read with the notice, as text: up
-            to 32 entries, each key lower case (letters, digits, `_`, parts separated by `.`, up to 64 characters) and each
-            value 1 to 256 characters with no control characters. It is shown with the delivery, and the strategy of the run
-            the notice feeds reads it in `onAttach` (see the Signals guide).
+        data (SignalNoticeRequestData | Unset): Anything else you want subscribers to read with the notice: up to 32
+            entries, each key starting with a letter (letters of either case, digits, `_`, parts separated by `.`, up to 64
+            characters; the case is kept as sent, and two keys that differ only in case are `400`) and each value a text, a
+            number or a boolean, kept and returned as text (`NoticeDataValue`). The rules are those of a backtest's
+            `attachContext`. It is shown with the delivery, and the strategy of the run the notice feeds reads it in
+            `onAttach` (see the Signals guide).
     """
 
     source: SignalNoticeSource

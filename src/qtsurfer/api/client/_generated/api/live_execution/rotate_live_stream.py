@@ -85,7 +85,7 @@ def sync_detailed(
     be added
     to a run later, and a revoked one cannot be brought back). The plan is checked again: a plan that
     may not
-    broadcast gets `429`.
+    broadcast gets `402`.
 
     See the \"Live execution\" guide, \"A plain WebSocket stream of a run\".
 
@@ -124,7 +124,7 @@ def sync(
     be added
     to a run later, and a revoked one cannot be brought back). The plan is checked again: a plan that
     may not
-    broadcast gets `429`.
+    broadcast gets `402`.
 
     See the \"Live execution\" guide, \"A plain WebSocket stream of a run\".
 
@@ -158,7 +158,7 @@ async def asyncio_detailed(
     be added
     to a run later, and a revoked one cannot be brought back). The plan is checked again: a plan that
     may not
-    broadcast gets `429`.
+    broadcast gets `402`.
 
     See the \"Live execution\" guide, \"A plain WebSocket stream of a run\".
 
@@ -195,7 +195,7 @@ async def asyncio(
     be added
     to a run later, and a revoked one cannot be brought back). The plan is checked again: a plan that
     may not
-    broadcast gets `429`.
+    broadcast gets `402`.
 
     See the \"Live execution\" guide, \"A plain WebSocket stream of a run\".
 

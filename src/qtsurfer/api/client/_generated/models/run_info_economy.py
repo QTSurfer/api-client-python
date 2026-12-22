@@ -31,7 +31,9 @@ class RunInfoEconomy:
       `backtestSellFeeRate` or `backtestFeeLeg`) is left out, as the runs differ in it.
 
         Attributes:
-            funding (float | Unset): The funds the run started with.
+            funding (float | Unset): The funds the run started with, in the quote currency of the instrument it traded: a
+                funding of `100` is 100 units of that currency (USDT on `BTC/USDT`, SOL on a pool quoted in SOL), so the same
+                number is a different amount on a pair quoted in another currency. For a paper account, its own quote currency.
             buy_fee (float | Unset): The fee rate of a buy, a decimal fraction (`0.001` is 0.1%): the one charged, which is
                 the `buyFeeRate` of the `classic` emulator when its `params` give one. Absent when the emulator's `params` hold
                 the fees.
@@ -41,6 +43,10 @@ class RunInfoEconomy:
             fee_leg (RunInfoEconomyFeeLeg | Unset): The asset the fees are charged in.
             percent_amount_to_lock (float | Unset): The share of the account each entry locks, in percent. `100` for a run
                 that locks everything that is free, which is what a run does when its request sets none.
+            currency (str | Unset): The currency `funding` is counted in: the quote currency of the instrument the run
+                traded (`USDT` on `BTC/USDT` and on `BTC/USDT:USDT`). In a sweep group, present only when every dataset's
+                instrument has the same one. Absent when it cannot be told from the instrument, and on a paper run, whose
+                account has its own. Example: USDT.
     """
 
     funding: float | Unset = UNSET
@@ -48,6 +54,7 @@ class RunInfoEconomy:
     sell_fee: float | Unset = UNSET
     fee_leg: RunInfoEconomyFeeLeg | Unset = UNSET
     percent_amount_to_lock: float | Unset = UNSET
+    currency: str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -63,6 +70,8 @@ class RunInfoEconomy:
 
         percent_amount_to_lock = self.percent_amount_to_lock
 
+        currency = self.currency
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update({})
@@ -76,6 +85,8 @@ class RunInfoEconomy:
             field_dict["feeLeg"] = fee_leg
         if percent_amount_to_lock is not UNSET:
             field_dict["percentAmountToLock"] = percent_amount_to_lock
+        if currency is not UNSET:
+            field_dict["currency"] = currency
 
         return field_dict
 
@@ -97,12 +108,15 @@ class RunInfoEconomy:
 
         percent_amount_to_lock = d.pop("percentAmountToLock", UNSET)
 
+        currency = d.pop("currency", UNSET)
+
         run_info_economy = cls(
             funding=funding,
             buy_fee=buy_fee,
             sell_fee=sell_fee,
             fee_leg=fee_leg,
             percent_amount_to_lock=percent_amount_to_lock,
+            currency=currency,
         )
 
         run_info_economy.additional_properties = d

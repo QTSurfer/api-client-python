@@ -80,6 +80,10 @@ def sync_detailed(
 
      Requests cancellation between parameter vectors. Completed rows remain readable.
 
+    Only a running sweep is cancelled. A sweep that has already ended is left as it ended: the
+    answer is `200` with its `status` (`COMPLETED`, `PARTIAL` or `CANCELLED`), so sending the
+    request twice, or after the sweep finished, changes nothing.
+
     Cancelling is a request, not a stop: the sweep reports `status: CANCELLED` (and
     `state.status: Aborted`) as soon as the request is accepted, while runs that were already
     in flight are still finishing. Until they have, `progress.pendingShards` is above `0`, and
@@ -140,6 +144,10 @@ def sync(
 
      Requests cancellation between parameter vectors. Completed rows remain readable.
 
+    Only a running sweep is cancelled. A sweep that has already ended is left as it ended: the
+    answer is `200` with its `status` (`COMPLETED`, `PARTIAL` or `CANCELLED`), so sending the
+    request twice, or after the sweep finished, changes nothing.
+
     Cancelling is a request, not a stop: the sweep reports `status: CANCELLED` (and
     `state.status: Aborted`) as soon as the request is accepted, while runs that were already
     in flight are still finishing. Until they have, `progress.pendingShards` is above `0`, and
@@ -194,6 +202,10 @@ async def asyncio_detailed(
     """Cancel a running parameter sweep
 
      Requests cancellation between parameter vectors. Completed rows remain readable.
+
+    Only a running sweep is cancelled. A sweep that has already ended is left as it ended: the
+    answer is `200` with its `status` (`COMPLETED`, `PARTIAL` or `CANCELLED`), so sending the
+    request twice, or after the sweep finished, changes nothing.
 
     Cancelling is a request, not a stop: the sweep reports `status: CANCELLED` (and
     `state.status: Aborted`) as soon as the request is accepted, while runs that were already
@@ -252,6 +264,10 @@ async def asyncio(
     """Cancel a running parameter sweep
 
      Requests cancellation between parameter vectors. Completed rows remain readable.
+
+    Only a running sweep is cancelled. A sweep that has already ended is left as it ended: the
+    answer is `200` with its `status` (`COMPLETED`, `PARTIAL` or `CANCELLED`), so sending the
+    request twice, or after the sweep finished, changes nothing.
 
     Cancelling is a request, not a stop: the sweep reports `status: CANCELLED` (and
     `state.status: Aborted`) as soon as the request is accepted, while runs that were already
