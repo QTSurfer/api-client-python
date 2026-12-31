@@ -39,7 +39,7 @@ class LiveSignal:
         digest (str): Content hash, for checking that two independent deliveries of the same signal agree.
         params_version (int | Unset): The parameter set in force when this signal was produced.
         kind (None | str | Unset): `BUY`/`SELL` for a `hint`, the command name for a `command`, `DETACH` for a `system`;
-            for `paper`, what the item is: `fill`, `trade`, `equity`, `mark`, `kpi` or `gap`. Absent otherwise.
+            for `paper`, what the item is: `fill`, `trade`, `equity`, `mark`, `kpi`, `gap` or `refused`. Absent otherwise.
         order (LiveSignalOrderType0 | None | Unset): Present only for a `hint`.
         data (LiveSignalData | Unset): The signal's own free-form payload, what the strategy put there with
             `signal.set(...)`. Whoever may read the run may read it, so on a `public` run it is public. A signal whose

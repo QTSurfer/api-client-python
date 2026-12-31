@@ -17,6 +17,14 @@ from .auth_token_response import AuthTokenResponse
 from .auth_token_response_tier import AuthTokenResponseTier
 from .auth_token_response_token_type import AuthTokenResponseTokenType
 from .backtest_job_result import BacktestJobResult
+from .backtest_kind import BacktestKind
+from .backtest_list import BacktestList
+from .backtest_list_links import BacktestListLinks
+from .backtest_list_links_next import BacktestListLinksNext
+from .backtest_summary import BacktestSummary
+from .backtest_summary_links import BacktestSummaryLinks
+from .backtest_summary_links_result import BacktestSummaryLinksResult
+from .backtest_summary_status import BacktestSummaryStatus
 from .cancel_backtest_response_200 import CancelBacktestResponse200
 from .cancel_backtest_response_200_status import CancelBacktestResponse200Status
 from .cancel_sweep_group_response_200 import CancelSweepGroupResponse200
@@ -100,7 +108,6 @@ from .execute_sweep_group_request import ExecuteSweepGroupRequest
 from .execute_sweep_group_result import ExecuteSweepGroupResult
 from .execute_sweep_group_result_failed_item import ExecuteSweepGroupResultFailedItem
 from .execute_sweep_group_result_progress import ExecuteSweepGroupResultProgress
-from .execute_sweep_group_result_rank import ExecuteSweepGroupResultRank
 from .execute_sweep_group_result_status import ExecuteSweepGroupResultStatus
 from .execute_sweep_request import ExecuteSweepRequest
 from .execute_sweep_result import ExecuteSweepResult
@@ -112,6 +119,7 @@ from .execute_sweep_result_view import ExecuteSweepResultView
 from .execution_emulator import ExecutionEmulator
 from .execution_emulator_params import ExecutionEmulatorParams
 from .finalize_dataset_upload_response_202 import FinalizeDatasetUploadResponse202
+from .funding_by_currency import FundingByCurrency
 from .get_backtest_result_response_202 import GetBacktestResultResponse202
 from .get_live_paper_curves_across_runs_group_by import GetLivePaperCurvesAcrossRunsGroupBy
 from .get_live_paper_curves_across_runs_interval import GetLivePaperCurvesAcrossRunsInterval
@@ -122,7 +130,6 @@ from .get_live_run_paper_instruments_sort import GetLiveRunPaperInstrumentsSort
 from .get_live_run_paper_pnl_interval import GetLiveRunPaperPnlInterval
 from .get_live_run_signals_order import GetLiveRunSignalsOrder
 from .get_strategy_code_response_200 import GetStrategyCodeResponse200
-from .get_sweep_group_result_rank import GetSweepGroupResultRank
 from .get_sweep_result_objective import GetSweepResultObjective
 from .get_sweep_result_order import GetSweepResultOrder
 from .get_sweep_result_ranking import GetSweepResultRanking
@@ -187,6 +194,7 @@ from .live_paper_instrument_list_account_mode import LivePaperInstrumentListAcco
 from .live_paper_instrument_list_links import LivePaperInstrumentListLinks
 from .live_paper_instrument_open_position import LivePaperInstrumentOpenPosition
 from .live_paper_kpi import LivePaperKpi
+from .live_paper_lost_position import LivePaperLostPosition
 from .live_paper_pnl import LivePaperPnl
 from .live_paper_pnl_bucket import LivePaperPnlBucket
 from .live_paper_pnl_interval import LivePaperPnlInterval
@@ -206,6 +214,7 @@ from .live_paper_summary_account_mode import LivePaperSummaryAccountMode
 from .live_paper_summary_stage import LivePaperSummaryStage
 from .live_paper_total import LivePaperTotal
 from .live_paper_total_equity_kind import LivePaperTotalEquityKind
+from .live_paper_unfunded import LivePaperUnfunded
 from .live_paper_window import LivePaperWindow
 from .live_paper_windows import LivePaperWindows
 from .live_params_update_result import LiveParamsUpdateResult
@@ -321,6 +330,7 @@ from .strategy_state import StrategyState
 from .strategy_state_required_sources_item import StrategyStateRequiredSourcesItem
 from .strategy_state_validation import StrategyStateValidation
 from .strategy_summary import StrategySummary
+from .sweep_across_offsets import SweepAcrossOffsets
 from .sweep_axis_type_0 import SweepAxisType0
 from .sweep_axis_type_1 import SweepAxisType1
 from .sweep_base_config import SweepBaseConfig
@@ -328,6 +338,9 @@ from .sweep_base_config_fee_leg import SweepBaseConfigFeeLeg
 from .sweep_group_cell import SweepGroupCell
 from .sweep_group_dataset import SweepGroupDataset
 from .sweep_group_dataset_status import SweepGroupDatasetStatus
+from .sweep_group_validation import SweepGroupValidation
+from .sweep_group_validation_datasets_item import SweepGroupValidationDatasetsItem
+from .sweep_group_validation_out_of_range_item import SweepGroupValidationOutOfRangeItem
 from .sweep_group_vector import SweepGroupVector
 from .sweep_group_vector_params import SweepGroupVectorParams
 from .sweep_heatmap import SweepHeatmap
@@ -380,6 +393,14 @@ __all__ = (
     "AuthTokenResponseTier",
     "AuthTokenResponseTokenType",
     "BacktestJobResult",
+    "BacktestKind",
+    "BacktestList",
+    "BacktestListLinks",
+    "BacktestListLinksNext",
+    "BacktestSummary",
+    "BacktestSummaryLinks",
+    "BacktestSummaryLinksResult",
+    "BacktestSummaryStatus",
     "CancelBacktestResponse200",
     "CancelBacktestResponse200Status",
     "CancelSweepGroupResponse200",
@@ -463,7 +484,6 @@ __all__ = (
     "ExecuteSweepGroupResult",
     "ExecuteSweepGroupResultFailedItem",
     "ExecuteSweepGroupResultProgress",
-    "ExecuteSweepGroupResultRank",
     "ExecuteSweepGroupResultStatus",
     "ExecuteSweepRequest",
     "ExecuteSweepResult",
@@ -475,6 +495,7 @@ __all__ = (
     "ExecutionEmulator",
     "ExecutionEmulatorParams",
     "FinalizeDatasetUploadResponse202",
+    "FundingByCurrency",
     "GetBacktestResultResponse202",
     "GetLivePaperCurvesAcrossRunsGroupBy",
     "GetLivePaperCurvesAcrossRunsInterval",
@@ -485,7 +506,6 @@ __all__ = (
     "GetLiveRunPaperPnlInterval",
     "GetLiveRunSignalsOrder",
     "GetStrategyCodeResponse200",
-    "GetSweepGroupResultRank",
     "GetSweepResultObjective",
     "GetSweepResultOrder",
     "GetSweepResultRanking",
@@ -550,6 +570,7 @@ __all__ = (
     "LivePaperInstrumentListLinks",
     "LivePaperInstrumentOpenPosition",
     "LivePaperKpi",
+    "LivePaperLostPosition",
     "LivePaperPnl",
     "LivePaperPnlBucket",
     "LivePaperPnlInterval",
@@ -569,6 +590,7 @@ __all__ = (
     "LivePaperSummaryStage",
     "LivePaperTotal",
     "LivePaperTotalEquityKind",
+    "LivePaperUnfunded",
     "LivePaperWindow",
     "LivePaperWindows",
     "LiveParamsUpdateResult",
@@ -684,6 +706,7 @@ __all__ = (
     "StrategyStateRequiredSourcesItem",
     "StrategyStateValidation",
     "StrategySummary",
+    "SweepAcrossOffsets",
     "SweepAxisType0",
     "SweepAxisType1",
     "SweepBaseConfig",
@@ -691,6 +714,9 @@ __all__ = (
     "SweepGroupCell",
     "SweepGroupDataset",
     "SweepGroupDatasetStatus",
+    "SweepGroupValidation",
+    "SweepGroupValidationDatasetsItem",
+    "SweepGroupValidationOutOfRangeItem",
     "SweepGroupVector",
     "SweepGroupVectorParams",
     "SweepHeatmap",

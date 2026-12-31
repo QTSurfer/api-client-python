@@ -43,8 +43,10 @@ class PrepareRequest:
                  Example: dsv_8e2b4f19c6a03d7e.
             cadence (str | Unset): Output bar cadence for the prepared range. Coarser cadences are produced on demand by
                 resampling the source and kept for later requests. A target finer
-                than the source, or not an exact multiple of it, returns `400`. What's accepted, and
-                what omitting it means, depends on the source:
+                than the source, or not an exact multiple of it, returns `400`. `1w` and `1q` bars open
+                on a Monday at 00:00 UTC: `1w` is the week an exchange's weekly candle covers, and `1q` is
+                13 of those weeks (91 days), not a calendar quarter. What's accepted, and what omitting
+                it means, depends on the source:
 
                 * Managed exchange, `ticker` or `funding` — one of `1s`, `5s`, `1m`, `3m`, `5m`, `15m`,
                   `30m`, `1h`, `2h`, `4h`, `8h`, `12h`, `1d`, `1w`, `1q`; any other label returns `400`,

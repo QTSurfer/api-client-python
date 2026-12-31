@@ -31,6 +31,8 @@ from qtsurfer.api.client.models import (
     ExchangeVenueType,
     ExecuteBacktestBody,
     ExecuteBacktestBodyParams,
+    FundingByCurrency,
+    GetSweepGroupResultRank,
     HalLink,
     InstrumentCoverage,
     InstrumentDetail,
@@ -57,6 +59,7 @@ from qtsurfer.api.client.models import (
     StrategyState,
     StrategyStateValidation,
     StrategySummary,
+    SweepBaseConfig,
 )
 
 
@@ -452,3 +455,18 @@ def test_live_signal_page_roundtrip() -> None:
     assert parsed.signals[0].instrument is not None
     assert parsed.signals[0].instrument.symbol == "BTC/USDT"
     assert parsed.available_since_ms == 1_699_999_000_000
+
+
+def test_sweep_funding_and_deprecated_entry_request() -> None:
+    amounts = FundingByCurrency.from_dict({"SOL": 10, "WETH": 0.5})
+    configured = SweepBaseConfig(initial_funding=amounts, entry_pct=25)
+    payload = configured.to_dict()
+    assert payload["initialFunding"] == {"SOL": 10, "WETH": 0.5}
+    assert payload["entryPct"] == 25
+    assert "percentAmountToLock" not in payload
+    parsed_funding = SweepBaseConfig.from_dict(payload).initial_funding
+    assert isinstance(parsed_funding, FundingByCurrency)
+    assert parsed_funding.to_dict() == amounts.to_dict()
+    assert SweepBaseConfig.from_dict({"initialFunding": 100}).initial_funding == 100
+    assert SweepBaseConfig(percent_amount_to_lock=25).to_dict()["percentAmountToLock"] == 25
+    assert str(GetSweepGroupResultRank.WINRATE) == "winRate"

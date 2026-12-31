@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -11,6 +11,7 @@ from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
     from ..models.execution_emulator import ExecutionEmulator
+    from ..models.funding_by_currency import FundingByCurrency
 
 
 T = TypeVar("T", bound="SweepBaseConfig")
@@ -20,14 +21,20 @@ T = TypeVar("T", bound="SweepBaseConfig")
 class SweepBaseConfig:
     """
     Attributes:
-        initial_funding (float | Unset): The funds the run starts with, in the quote currency of the instrument it
-            trades. Default: 100.0.
+        initial_funding (float | FundingByCurrency | Unset): The funds the run starts with, in the quote currency of the
+            instrument it trades. A number,
+            or an amount per quote currency: each run takes the amount of its instrument's quote
+            currency, and a request that reads an instrument the object names no amount for is a `400`.
+             Default: 100.0.
         fee_rate (float | Unset):  Default: 0.001.
         buy_fee_rate (float | Unset):
         sell_fee_rate (float | Unset):
         fee_leg (SweepBaseConfigFeeLeg | Unset):  Default: SweepBaseConfigFeeLeg.RECEIVED.
-        percent_amount_to_lock (float | Unset): Share of the account's funds each entry locks, in percent (0-100], never
-            more than the balance that is free. Omitted, a backtest sizes every entry with everything available.
+        entry_pct (float | Unset): Share of the account's funds each entry locks, in percent (0-100], never more than
+            the balance that is free. A single backtest and a sweep size entries by it the same way, as live paper does. In
+            a backtest or a sweep, a `lockPcnt` given in the strategy's `params`, or varied by the sweep, wins over it.
+            Omitted, a backtest sizes every entry with everything available.
+        percent_amount_to_lock (float | Unset): The former name of `entryPct`, still accepted. Sending both is a `400`.
         emulator (ExecutionEmulator | Unset): How the orders of a backtest are filled. Omit it to keep the default
             execution: a fill at
             the signal price with the fee rates of `baseConfig`. Accepted by `execute`, by `executeSweep`
@@ -47,17 +54,26 @@ class SweepBaseConfig:
             See the sweep guide for every parameter and its default.
     """
 
-    initial_funding: float | Unset = 100.0
+    initial_funding: float | FundingByCurrency | Unset = 100.0
     fee_rate: float | Unset = 0.001
     buy_fee_rate: float | Unset = UNSET
     sell_fee_rate: float | Unset = UNSET
     fee_leg: SweepBaseConfigFeeLeg | Unset = SweepBaseConfigFeeLeg.RECEIVED
+    entry_pct: float | Unset = UNSET
     percent_amount_to_lock: float | Unset = UNSET
     emulator: ExecutionEmulator | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        initial_funding = self.initial_funding
+        from ..models.funding_by_currency import FundingByCurrency
+
+        initial_funding: dict[str, Any] | float | Unset
+        if isinstance(self.initial_funding, Unset):
+            initial_funding = UNSET
+        elif isinstance(self.initial_funding, FundingByCurrency):
+            initial_funding = self.initial_funding.to_dict()
+        else:
+            initial_funding = self.initial_funding
 
         fee_rate = self.fee_rate
 
@@ -68,6 +84,8 @@ class SweepBaseConfig:
         fee_leg: str | Unset = UNSET
         if not isinstance(self.fee_leg, Unset):
             fee_leg = self.fee_leg.value
+
+        entry_pct = self.entry_pct
 
         percent_amount_to_lock = self.percent_amount_to_lock
 
@@ -88,6 +106,8 @@ class SweepBaseConfig:
             field_dict["sellFeeRate"] = sell_fee_rate
         if fee_leg is not UNSET:
             field_dict["feeLeg"] = fee_leg
+        if entry_pct is not UNSET:
+            field_dict["entryPct"] = entry_pct
         if percent_amount_to_lock is not UNSET:
             field_dict["percentAmountToLock"] = percent_amount_to_lock
         if emulator is not UNSET:
@@ -98,9 +118,24 @@ class SweepBaseConfig:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.execution_emulator import ExecutionEmulator
+        from ..models.funding_by_currency import FundingByCurrency
 
         d = dict(src_dict)
-        initial_funding = d.pop("initialFunding", UNSET)
+
+        def _parse_initial_funding(data: object) -> float | FundingByCurrency | Unset:
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                initial_funding_type_1 = FundingByCurrency.from_dict(data)
+
+                return initial_funding_type_1
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(float | FundingByCurrency | Unset, data)
+
+        initial_funding = _parse_initial_funding(d.pop("initialFunding", UNSET))
 
         fee_rate = d.pop("feeRate", UNSET)
 
@@ -114,6 +149,8 @@ class SweepBaseConfig:
             fee_leg = UNSET
         else:
             fee_leg = SweepBaseConfigFeeLeg(_fee_leg)
+
+        entry_pct = d.pop("entryPct", UNSET)
 
         percent_amount_to_lock = d.pop("percentAmountToLock", UNSET)
 
@@ -130,6 +167,7 @@ class SweepBaseConfig:
             buy_fee_rate=buy_fee_rate,
             sell_fee_rate=sell_fee_rate,
             fee_leg=fee_leg,
+            entry_pct=entry_pct,
             percent_amount_to_lock=percent_amount_to_lock,
             emulator=emulator,
         )

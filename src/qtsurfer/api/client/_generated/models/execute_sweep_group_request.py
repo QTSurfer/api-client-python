@@ -21,12 +21,12 @@ T = TypeVar("T", bound="ExecuteSweepGroupRequest")
 class ExecuteSweepGroupRequest:
     """A sweep over several of your datasets. It takes the fields of a sweep that apply to every
     dataset (`strategyId`, `sweep`, `baseConfig`, `equityCurve`, `minTradeFloor`, `shards`,
-    `offset`, `attachDelay`), and names the datasets in exactly one of two ways: `collectionId`,
+    `offset` or `offsets`, `attachDelay`), and names the datasets in exactly one of two ways: `collectionId`,
     optionally with `excludeDatasetIds`, or `datasetIds`. Sending both `collectionId` and
     `datasetIds`, or neither, is `400`, and so is `excludeDatasetIds` without `collectionId`.
 
-    `offsets`, `walkForward` and `attachContext` are not accepted by a group yet and are
-    `400`. There is no range: each dataset runs over the whole span of its current version,
+    `walkForward` and `attachContext` are not accepted by a group yet and are `400`. There is no range: each dataset
+    runs over the whole span of its current version,
     which your plan's `maxRangeDays` must cover.
 
         Attributes:
@@ -79,6 +79,11 @@ class ExecuteSweepGroupRequest:
 
                 Omit it, or send `0s`, to attach on the first data point. Two spellings of one value
                 (`90m`, `1h30m`) are the same request.
+            offsets (list[str] | Unset): Several attaches in one group: the whole grid runs at each of them on every
+                dataset, so
+                the runs are the grid times the offsets times the datasets. All durations or all
+                date-times, as for a sweep. Two that name the same moment count once. Not with `offset`.
+                 Example: ['0s', '1m', '7m'].
             attach_delay (str | Unset): The time from the notice (`offset`) to the first data point the strategy sees: live,
                 what
                 it takes to attach a strategy after a notice. A duration as `offset` takes one: `0s`,
@@ -95,6 +100,7 @@ class ExecuteSweepGroupRequest:
     exclude_dataset_ids: list[str] | Unset = UNSET
     dataset_ids: list[str] | Unset = UNSET
     offset: str | Unset = UNSET
+    offsets: list[str] | Unset = UNSET
     attach_delay: str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -127,6 +133,10 @@ class ExecuteSweepGroupRequest:
 
         offset = self.offset
 
+        offsets: list[str] | Unset = UNSET
+        if not isinstance(self.offsets, Unset):
+            offsets = self.offsets
+
         attach_delay = self.attach_delay
 
         field_dict: dict[str, Any] = {}
@@ -153,6 +163,8 @@ class ExecuteSweepGroupRequest:
             field_dict["datasetIds"] = dataset_ids
         if offset is not UNSET:
             field_dict["offset"] = offset
+        if offsets is not UNSET:
+            field_dict["offsets"] = offsets
         if attach_delay is not UNSET:
             field_dict["attachDelay"] = attach_delay
 
@@ -195,6 +207,8 @@ class ExecuteSweepGroupRequest:
 
         offset = d.pop("offset", UNSET)
 
+        offsets = cast(list[str], d.pop("offsets", UNSET))
+
         attach_delay = d.pop("attachDelay", UNSET)
 
         execute_sweep_group_request = cls(
@@ -208,6 +222,7 @@ class ExecuteSweepGroupRequest:
             exclude_dataset_ids=exclude_dataset_ids,
             dataset_ids=dataset_ids,
             offset=offset,
+            offsets=offsets,
             attach_delay=attach_delay,
         )
 

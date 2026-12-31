@@ -6,6 +6,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.128.108] — 2026-12-30
+
+### Added
+
+- Page your recent backtests, sweeps and sweep groups with `list_backtests`, filtered by
+  job kind or strategy.
+- Preview a sweep group with `validate_sweep_group`; see its datasets, total runs and
+  out-of-range offsets. Run groups at multiple offsets and inspect one offset or rank
+  vectors by several metrics across datasets or offsets.
+- Set initial funding by quote currency. Paper results report unfunded instruments and
+  lost positions, and sweep-group datasets show their funding and currency.
+
+### Changed
+
+- Regenerate against OpenAPI 0.128.108. Use `entry_pct` for entry sizing in backtest,
+  sweep and paper configurations. The former request name still works on its own.
+  Read `entry_pct` in results.
+- Weekly and 13-week bars now open on Monday at 00:00 UTC. Invalid funding, fees or
+  entry sizing receive a field-specific HTTP 400.
+
 ## [0.128.104] — 2026-12-22
 
 ### Added

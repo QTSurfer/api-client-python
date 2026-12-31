@@ -13,8 +13,10 @@ from qtsurfer.api.client._generated.api.backtesting import (
     get_sweep_result,
     get_sweep_run_equity_curve,
     get_sweep_sensitivity,
+    list_backtests,
     prepare_backtest,
     validate_sweep,
+    validate_sweep_group,
 )
 
 __all__ = [
@@ -30,6 +32,8 @@ __all__ = [
     "get_sweep_run_equity_curve",
     "get_sweep_result",
     "get_sweep_sensitivity",
+    "list_backtests",
     "prepare_backtest",
     "validate_sweep",
+    "validate_sweep_group",
 ]

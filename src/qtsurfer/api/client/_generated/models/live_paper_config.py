@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
@@ -12,6 +12,7 @@ from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
     from ..models.execution_emulator import ExecutionEmulator
+    from ..models.funding_by_currency import FundingByCurrency
 
 
 T = TypeVar("T", bound="LivePaperConfig")
@@ -22,7 +23,7 @@ class LivePaperConfig:
     """Paper trading for this run: the fields of a backtest's `baseConfig`, meaning the same, plus
     `output` and `accounts`. An empty object takes every default. A few defaults and limits are
     a paper run's own, and each field says which: the upper bound of `initialFunding`, the
-    default of `percentAmountToLock`, which depends on `accounts`, and what an omitted
+    default of `entryPct`, which depends on `accounts`, and what an omitted
     `emulator` does. `emulator` takes the same object as a sweep's `baseConfig`.
     By default each quote currency the run trades gets its own simulated account, opened with
     `initialFunding` in that currency; with `accounts: instrument` each instrument gets one
@@ -31,18 +32,30 @@ class LivePaperConfig:
     in; `accounts` is returned when the request gave it.
 
         Attributes:
-            initial_funding (float | Unset): Starting capital of each account, in that account's own quote currency. With
-                `accounts: instrument` it is the capital of EACH instrument's account: it is never the run's total capital and
-                accounts are never added together. Default: 100.0.
+            initial_funding (float | FundingByCurrency | Unset): Starting capital of each account, in that account's own
+                quote currency. With `accounts:
+                instrument` it is the capital of EACH instrument's account: it is never the run's total
+                capital and accounts are never added together.
+
+                A number, or an amount per quote currency: each account takes the amount of its own. Every
+                instrument a source of a centralised exchange names must have one, at the start and at an
+                attach, or it is a `400`, and so is such a source with `*`, which names none. The quote currency of a pool is
+                known only when the pool answers:
+                an instrument quoted in one with no amount is left out of the paper simulation, the others
+                go on, and `GET /live/{runId}/paper` lists it in `unfunded`. As returned on a run, it has
+                the form it was given in.
+                 Default: 100.0.
             fee_rate (float | Unset): Fee rate for both sides (0.001 = 0.1%). Accepted on start; returned resolved into the
                 two fields below. Default: 0.001.
             buy_fee_rate (float | Unset): Buy-side fee rate; overrides `feeRate`.
             sell_fee_rate (float | Unset): Sell-side fee rate; overrides `feeRate`.
             fee_leg (LivePaperConfigFeeLeg | Unset): Which asset fees are charged in. Case-insensitive on start. Default:
                 LivePaperConfigFeeLeg.RECEIVED.
-            percent_amount_to_lock (float | Unset): Share of the account's funds each entry locks, in percent, never more
-                than the balance that is free. Omitted, the strategy's own setting applies, and without one 10% (the whole free
-                balance, as a backtest, with `accounts: instrument`, where nothing is shared).
+            entry_pct (float | Unset): Share of the account's funds each entry locks, in percent, never more than the
+                balance that is free. Unlike in a backtest, it wins over a `lockPcnt` given in the strategy's `params`. Omitted,
+                the strategy's own setting applies, and without one 10% (the whole free balance, as a backtest, with `accounts:
+                instrument`, where nothing is shared).
+            percent_amount_to_lock (float | Unset): The former name of `entryPct`, still accepted. Sending both is a `400`.
             output (LivePaperConfigOutput | Unset): `separate` keeps paper output out of the run's signals (read it with
                 `GET /live/{runId}/paper`); `mix` also interleaves it into the run's signals as `type: paper`, right after the
                 signal that caused it. Default: LivePaperConfigOutput.SEPARATE.
@@ -72,18 +85,27 @@ class LivePaperConfig:
                 See the sweep guide for every parameter and its default.
     """
 
-    initial_funding: float | Unset = 100.0
+    initial_funding: float | FundingByCurrency | Unset = 100.0
     fee_rate: float | Unset = 0.001
     buy_fee_rate: float | Unset = UNSET
     sell_fee_rate: float | Unset = UNSET
     fee_leg: LivePaperConfigFeeLeg | Unset = LivePaperConfigFeeLeg.RECEIVED
+    entry_pct: float | Unset = UNSET
     percent_amount_to_lock: float | Unset = UNSET
     output: LivePaperConfigOutput | Unset = LivePaperConfigOutput.SEPARATE
     accounts: LivePaperConfigAccounts | Unset = LivePaperConfigAccounts.CURRENCY
     emulator: ExecutionEmulator | Unset = UNSET
 
     def to_dict(self) -> dict[str, Any]:
-        initial_funding = self.initial_funding
+        from ..models.funding_by_currency import FundingByCurrency
+
+        initial_funding: dict[str, Any] | float | Unset
+        if isinstance(self.initial_funding, Unset):
+            initial_funding = UNSET
+        elif isinstance(self.initial_funding, FundingByCurrency):
+            initial_funding = self.initial_funding.to_dict()
+        else:
+            initial_funding = self.initial_funding
 
         fee_rate = self.fee_rate
 
@@ -94,6 +116,8 @@ class LivePaperConfig:
         fee_leg: str | Unset = UNSET
         if not isinstance(self.fee_leg, Unset):
             fee_leg = self.fee_leg.value
+
+        entry_pct = self.entry_pct
 
         percent_amount_to_lock = self.percent_amount_to_lock
 
@@ -122,6 +146,8 @@ class LivePaperConfig:
             field_dict["sellFeeRate"] = sell_fee_rate
         if fee_leg is not UNSET:
             field_dict["feeLeg"] = fee_leg
+        if entry_pct is not UNSET:
+            field_dict["entryPct"] = entry_pct
         if percent_amount_to_lock is not UNSET:
             field_dict["percentAmountToLock"] = percent_amount_to_lock
         if output is not UNSET:
@@ -136,9 +162,24 @@ class LivePaperConfig:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.execution_emulator import ExecutionEmulator
+        from ..models.funding_by_currency import FundingByCurrency
 
         d = dict(src_dict)
-        initial_funding = d.pop("initialFunding", UNSET)
+
+        def _parse_initial_funding(data: object) -> float | FundingByCurrency | Unset:
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                initial_funding_type_1 = FundingByCurrency.from_dict(data)
+
+                return initial_funding_type_1
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(float | FundingByCurrency | Unset, data)
+
+        initial_funding = _parse_initial_funding(d.pop("initialFunding", UNSET))
 
         fee_rate = d.pop("feeRate", UNSET)
 
@@ -152,6 +193,8 @@ class LivePaperConfig:
             fee_leg = UNSET
         else:
             fee_leg = LivePaperConfigFeeLeg(_fee_leg)
+
+        entry_pct = d.pop("entryPct", UNSET)
 
         percent_amount_to_lock = d.pop("percentAmountToLock", UNSET)
 
@@ -182,6 +225,7 @@ class LivePaperConfig:
             buy_fee_rate=buy_fee_rate,
             sell_fee_rate=sell_fee_rate,
             fee_leg=fee_leg,
+            entry_pct=entry_pct,
             percent_amount_to_lock=percent_amount_to_lock,
             output=output,
             accounts=accounts,

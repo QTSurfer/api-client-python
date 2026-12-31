@@ -13,6 +13,7 @@ if TYPE_CHECKING:
     from ..models.live_paper_effective import LivePaperEffective
     from ..models.live_paper_instrument import LivePaperInstrument
     from ..models.live_paper_kpi import LivePaperKpi
+    from ..models.live_paper_lost_position import LivePaperLostPosition
     from ..models.live_paper_position import LivePaperPosition
 
 
@@ -30,8 +31,8 @@ class LivePaperAccount:
             equity (float): Latest recorded equity — see `equityKind`.
             realised_pnl (float): Sum of the PnL of the closed trades.
             trades (int): Closed trades.
-            gaps (int): Times open positions were lost because the run was restarted, or promoted from the sandbox to
-                `live`, with them open.
+            gaps (int): Open positions lost because the run was restarted, or promoted from the sandbox to `live`, with them
+                open: one per instrument each time.
             open_positions (list[LivePaperPosition]):
             instrument (str | Unset): With `accounts: instrument`, the instrument the account is: `currency` is then its
                 quote and several accounts can share it. Absent for the shared account of a currency. Such an account has no
@@ -44,6 +45,9 @@ class LivePaperAccount:
                 account's currency: the sum of `unrealisedPnl` over `openPositions`. `0` when it holds nothing. Absent while any
                 of its positions has no current mark (see `openPositions`).
             total_pnl (float | Unset): `realisedPnl` plus `unrealisedPnl`. Absent when `unrealisedPnl` is.
+            lost_positions (list[LivePaperLostPosition] | Unset): The positions `gaps` counts, by name, newest first: at
+                most the 100 most recent. Absent when there is none to name. Positions lost before the platform began to keep
+                this are not named.
             kpi (LivePaperKpi | Unset): The same KPIs a backtest reports, over the trades closed so far. Absent until the
                 first closed trade is recorded.
             effective (LivePaperEffective | Unset): What the account trades on, as the run resolved it when it opened the
@@ -76,6 +80,7 @@ class LivePaperAccount:
     equity_kind: LivePaperAccountEquityKind | Unset = UNSET
     unrealised_pnl: float | Unset = UNSET
     total_pnl: float | Unset = UNSET
+    lost_positions: list[LivePaperLostPosition] | Unset = UNSET
     kpi: LivePaperKpi | Unset = UNSET
     effective: LivePaperEffective | Unset = UNSET
     instruments: list[LivePaperInstrument] | Unset = UNSET
@@ -110,6 +115,13 @@ class LivePaperAccount:
         unrealised_pnl = self.unrealised_pnl
 
         total_pnl = self.total_pnl
+
+        lost_positions: list[dict[str, Any]] | Unset = UNSET
+        if not isinstance(self.lost_positions, Unset):
+            lost_positions = []
+            for lost_positions_item_data in self.lost_positions:
+                lost_positions_item = lost_positions_item_data.to_dict()
+                lost_positions.append(lost_positions_item)
 
         kpi: dict[str, Any] | Unset = UNSET
         if not isinstance(self.kpi, Unset):
@@ -149,6 +161,8 @@ class LivePaperAccount:
             field_dict["unrealisedPnl"] = unrealised_pnl
         if total_pnl is not UNSET:
             field_dict["totalPnl"] = total_pnl
+        if lost_positions is not UNSET:
+            field_dict["lostPositions"] = lost_positions
         if kpi is not UNSET:
             field_dict["kpi"] = kpi
         if effective is not UNSET:
@@ -163,6 +177,7 @@ class LivePaperAccount:
         from ..models.live_paper_effective import LivePaperEffective
         from ..models.live_paper_instrument import LivePaperInstrument
         from ..models.live_paper_kpi import LivePaperKpi
+        from ..models.live_paper_lost_position import LivePaperLostPosition
         from ..models.live_paper_position import LivePaperPosition
 
         d = dict(src_dict)
@@ -200,6 +215,15 @@ class LivePaperAccount:
 
         total_pnl = d.pop("totalPnl", UNSET)
 
+        _lost_positions = d.pop("lostPositions", UNSET)
+        lost_positions: list[LivePaperLostPosition] | Unset = UNSET
+        if _lost_positions is not UNSET:
+            lost_positions = []
+            for lost_positions_item_data in _lost_positions:
+                lost_positions_item = LivePaperLostPosition.from_dict(lost_positions_item_data)
+
+                lost_positions.append(lost_positions_item)
+
         _kpi = d.pop("kpi", UNSET)
         kpi: LivePaperKpi | Unset
         if isinstance(_kpi, Unset):
@@ -236,6 +260,7 @@ class LivePaperAccount:
             equity_kind=equity_kind,
             unrealised_pnl=unrealised_pnl,
             total_pnl=total_pnl,
+            lost_positions=lost_positions,
             kpi=kpi,
             effective=effective,
             instruments=instruments,

@@ -1,12 +1,11 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..models.execute_sweep_group_result_rank import ExecuteSweepGroupResultRank
 from ..models.execute_sweep_group_result_status import ExecuteSweepGroupResultStatus
 from ..types import UNSET, Unset
 
@@ -48,8 +47,8 @@ class ExecuteSweepGroupResult:
             every dataset's sweep completed. `PARTIAL` when all have ended and any did not complete: `failed` names them,
             and the leaderboard still counts the results they produced. `CANCELLED` after `DELETE`. The leaderboard counts
             the datasets whose sweep has ended, so it is partial while the group runs.
-        rank (ExecuteSweepGroupResultRank): The order the leaderboard is in, the one asked for in `rank` or `winRate` by
-            default.
+        rank (str): The order the leaderboard is in: what was asked for in `rank`, without spaces, or `winRate` by
+            default. Example: winRate,totalPnlPct,profitRatio.
         datasets (list[SweepGroupDataset]): The datasets the group froze, in ascending order of `datasetId`, each with
             the `status` and `failReason` of its own sweep.
         progress (ExecuteSweepGroupResultProgress): How far the group is.
@@ -57,6 +56,10 @@ class ExecuteSweepGroupResult:
             leaderboard before it is limited.
         truncated (bool): True only when the leaderboard is limited and shows fewer vectors than `leaderboardSize`.
         leaderboard (list[SweepGroupVector]): One entry per parameter vector, in the order `rank` says.
+        offsets (list[str] | Unset): The offsets of the group, smallest first. Present only for a group submitted with
+            `offsets`.
+        attach_delay (str | Unset): The delay added to every offset, present with `offsets`.
+        offset (str | Unset): The one offset the leaderboard is made of, when the query named it.
         run_info (RunInfo | Unset): What produced a result: the versions that computed it, the execution it traded on,
             the
             funding and fees it used and a fingerprint of its configuration. It is the same block in
@@ -76,12 +79,15 @@ class ExecuteSweepGroupResult:
 
     group_id: str
     status: ExecuteSweepGroupResultStatus
-    rank: ExecuteSweepGroupResultRank
+    rank: str
     datasets: list[SweepGroupDataset]
     progress: ExecuteSweepGroupResultProgress
     leaderboard_size: int
     truncated: bool
     leaderboard: list[SweepGroupVector]
+    offsets: list[str] | Unset = UNSET
+    attach_delay: str | Unset = UNSET
+    offset: str | Unset = UNSET
     run_info: RunInfo | Unset = UNSET
     failed: list[ExecuteSweepGroupResultFailedItem] | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -91,7 +97,7 @@ class ExecuteSweepGroupResult:
 
         status = self.status.value
 
-        rank = self.rank.value
+        rank = self.rank
 
         datasets = []
         for datasets_item_data in self.datasets:
@@ -108,6 +114,14 @@ class ExecuteSweepGroupResult:
         for leaderboard_item_data in self.leaderboard:
             leaderboard_item = leaderboard_item_data.to_dict()
             leaderboard.append(leaderboard_item)
+
+        offsets: list[str] | Unset = UNSET
+        if not isinstance(self.offsets, Unset):
+            offsets = self.offsets
+
+        attach_delay = self.attach_delay
+
+        offset = self.offset
 
         run_info: dict[str, Any] | Unset = UNSET
         if not isinstance(self.run_info, Unset):
@@ -134,6 +148,12 @@ class ExecuteSweepGroupResult:
                 "leaderboard": leaderboard,
             }
         )
+        if offsets is not UNSET:
+            field_dict["offsets"] = offsets
+        if attach_delay is not UNSET:
+            field_dict["attachDelay"] = attach_delay
+        if offset is not UNSET:
+            field_dict["offset"] = offset
         if run_info is not UNSET:
             field_dict["runInfo"] = run_info
         if failed is not UNSET:
@@ -154,7 +174,7 @@ class ExecuteSweepGroupResult:
 
         status = ExecuteSweepGroupResultStatus(d.pop("status"))
 
-        rank = ExecuteSweepGroupResultRank(d.pop("rank"))
+        rank = d.pop("rank")
 
         datasets = []
         _datasets = d.pop("datasets")
@@ -175,6 +195,12 @@ class ExecuteSweepGroupResult:
             leaderboard_item = SweepGroupVector.from_dict(leaderboard_item_data)
 
             leaderboard.append(leaderboard_item)
+
+        offsets = cast(list[str], d.pop("offsets", UNSET))
+
+        attach_delay = d.pop("attachDelay", UNSET)
+
+        offset = d.pop("offset", UNSET)
 
         _run_info = d.pop("runInfo", UNSET)
         run_info: RunInfo | Unset
@@ -201,6 +227,9 @@ class ExecuteSweepGroupResult:
             leaderboard_size=leaderboard_size,
             truncated=truncated,
             leaderboard=leaderboard,
+            offsets=offsets,
+            attach_delay=attach_delay,
+            offset=offset,
             run_info=run_info,
             failed=failed,
         )

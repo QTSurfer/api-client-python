@@ -7,9 +7,11 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 from ..models.live_paper_stage import LivePaperStage
+from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
     from ..models.live_paper_account import LivePaperAccount
+    from ..models.live_paper_unfunded import LivePaperUnfunded
     from ..models.paper_run_info import PaperRunInfo
 
 
@@ -30,12 +32,16 @@ class LivePaper:
             A field that does not apply is left out; none is ever `null`. Only a run has one: a total
             over the runs of a strategy, or over an instrument, has no `runInfo`.
         accounts (list[LivePaperAccount]):
+        unfunded (list[LivePaperUnfunded] | Unset): Instruments the paper simulation leaves out because
+            `initialFunding`, given by currency, names no amount for the currency they are quoted in. Listed from their
+            first `BUY` or `SELL` hint, newest first, at most the 100 most recent. Absent when there is none.
     """
 
     run_id: str
     stage: LivePaperStage
     run_info: PaperRunInfo
     accounts: list[LivePaperAccount]
+    unfunded: list[LivePaperUnfunded] | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -50,6 +56,13 @@ class LivePaper:
             accounts_item = accounts_item_data.to_dict()
             accounts.append(accounts_item)
 
+        unfunded: list[dict[str, Any]] | Unset = UNSET
+        if not isinstance(self.unfunded, Unset):
+            unfunded = []
+            for unfunded_item_data in self.unfunded:
+                unfunded_item = unfunded_item_data.to_dict()
+                unfunded.append(unfunded_item)
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -60,12 +73,15 @@ class LivePaper:
                 "accounts": accounts,
             }
         )
+        if unfunded is not UNSET:
+            field_dict["unfunded"] = unfunded
 
         return field_dict
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.live_paper_account import LivePaperAccount
+        from ..models.live_paper_unfunded import LivePaperUnfunded
         from ..models.paper_run_info import PaperRunInfo
 
         d = dict(src_dict)
@@ -82,11 +98,21 @@ class LivePaper:
 
             accounts.append(accounts_item)
 
+        _unfunded = d.pop("unfunded", UNSET)
+        unfunded: list[LivePaperUnfunded] | Unset = UNSET
+        if _unfunded is not UNSET:
+            unfunded = []
+            for unfunded_item_data in _unfunded:
+                unfunded_item = LivePaperUnfunded.from_dict(unfunded_item_data)
+
+                unfunded.append(unfunded_item)
+
         live_paper = cls(
             run_id=run_id,
             stage=stage,
             run_info=run_info,
             accounts=accounts,
+            unfunded=unfunded,
         )
 
         live_paper.additional_properties = d

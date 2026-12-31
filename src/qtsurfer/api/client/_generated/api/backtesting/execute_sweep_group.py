@@ -124,9 +124,10 @@ def sync_detailed(
     `GET /backtest/user/{type}/executeSweep/{requestId}/{sweepId}`.
 
     `offset` and `attachDelay` apply to every dataset, each as for a sweep over that dataset
-    alone. An attach that falls outside the data of any dataset is `400` and names it. `offsets`
-    (several attaches in one sweep) and `walkForward` cannot be combined with a group yet and
-    are `400`. A group does not take `attachContext` yet either: it is `400` as well.
+    alone. `offsets` runs the grid at several attaches on every dataset, and the leaderboard then
+    scores a vector over datasets and offsets together. An attach that falls outside the data of
+    any dataset is `400` and names it; `POST .../executeSweepGroup/validate` lists them all.
+    `walkForward` and `attachContext` cannot be combined with a group yet and are `400`.
 
     The group counts as one of your running executions, however many datasets it holds.
 
@@ -155,13 +156,13 @@ def sync_detailed(
         body (ExecuteSweepGroupRequest): A sweep over several of your datasets. It takes the
             fields of a sweep that apply to every
             dataset (`strategyId`, `sweep`, `baseConfig`, `equityCurve`, `minTradeFloor`, `shards`,
-            `offset`, `attachDelay`), and names the datasets in exactly one of two ways:
+            `offset` or `offsets`, `attachDelay`), and names the datasets in exactly one of two ways:
             `collectionId`,
             optionally with `excludeDatasetIds`, or `datasetIds`. Sending both `collectionId` and
             `datasetIds`, or neither, is `400`, and so is `excludeDatasetIds` without `collectionId`.
 
-            `offsets`, `walkForward` and `attachContext` are not accepted by a group yet and are
-            `400`. There is no range: each dataset runs over the whole span of its current version,
+            `walkForward` and `attachContext` are not accepted by a group yet and are `400`. There is
+            no range: each dataset runs over the whole span of its current version,
             which your plan's `maxRangeDays` must cover.
 
     Raises:
@@ -216,9 +217,10 @@ def sync(
     `GET /backtest/user/{type}/executeSweep/{requestId}/{sweepId}`.
 
     `offset` and `attachDelay` apply to every dataset, each as for a sweep over that dataset
-    alone. An attach that falls outside the data of any dataset is `400` and names it. `offsets`
-    (several attaches in one sweep) and `walkForward` cannot be combined with a group yet and
-    are `400`. A group does not take `attachContext` yet either: it is `400` as well.
+    alone. `offsets` runs the grid at several attaches on every dataset, and the leaderboard then
+    scores a vector over datasets and offsets together. An attach that falls outside the data of
+    any dataset is `400` and names it; `POST .../executeSweepGroup/validate` lists them all.
+    `walkForward` and `attachContext` cannot be combined with a group yet and are `400`.
 
     The group counts as one of your running executions, however many datasets it holds.
 
@@ -247,13 +249,13 @@ def sync(
         body (ExecuteSweepGroupRequest): A sweep over several of your datasets. It takes the
             fields of a sweep that apply to every
             dataset (`strategyId`, `sweep`, `baseConfig`, `equityCurve`, `minTradeFloor`, `shards`,
-            `offset`, `attachDelay`), and names the datasets in exactly one of two ways:
+            `offset` or `offsets`, `attachDelay`), and names the datasets in exactly one of two ways:
             `collectionId`,
             optionally with `excludeDatasetIds`, or `datasetIds`. Sending both `collectionId` and
             `datasetIds`, or neither, is `400`, and so is `excludeDatasetIds` without `collectionId`.
 
-            `offsets`, `walkForward` and `attachContext` are not accepted by a group yet and are
-            `400`. There is no range: each dataset runs over the whole span of its current version,
+            `walkForward` and `attachContext` are not accepted by a group yet and are `400`. There is
+            no range: each dataset runs over the whole span of its current version,
             which your plan's `maxRangeDays` must cover.
 
     Raises:
@@ -303,9 +305,10 @@ async def asyncio_detailed(
     `GET /backtest/user/{type}/executeSweep/{requestId}/{sweepId}`.
 
     `offset` and `attachDelay` apply to every dataset, each as for a sweep over that dataset
-    alone. An attach that falls outside the data of any dataset is `400` and names it. `offsets`
-    (several attaches in one sweep) and `walkForward` cannot be combined with a group yet and
-    are `400`. A group does not take `attachContext` yet either: it is `400` as well.
+    alone. `offsets` runs the grid at several attaches on every dataset, and the leaderboard then
+    scores a vector over datasets and offsets together. An attach that falls outside the data of
+    any dataset is `400` and names it; `POST .../executeSweepGroup/validate` lists them all.
+    `walkForward` and `attachContext` cannot be combined with a group yet and are `400`.
 
     The group counts as one of your running executions, however many datasets it holds.
 
@@ -334,13 +337,13 @@ async def asyncio_detailed(
         body (ExecuteSweepGroupRequest): A sweep over several of your datasets. It takes the
             fields of a sweep that apply to every
             dataset (`strategyId`, `sweep`, `baseConfig`, `equityCurve`, `minTradeFloor`, `shards`,
-            `offset`, `attachDelay`), and names the datasets in exactly one of two ways:
+            `offset` or `offsets`, `attachDelay`), and names the datasets in exactly one of two ways:
             `collectionId`,
             optionally with `excludeDatasetIds`, or `datasetIds`. Sending both `collectionId` and
             `datasetIds`, or neither, is `400`, and so is `excludeDatasetIds` without `collectionId`.
 
-            `offsets`, `walkForward` and `attachContext` are not accepted by a group yet and are
-            `400`. There is no range: each dataset runs over the whole span of its current version,
+            `walkForward` and `attachContext` are not accepted by a group yet and are `400`. There is
+            no range: each dataset runs over the whole span of its current version,
             which your plan's `maxRangeDays` must cover.
 
     Raises:
@@ -393,9 +396,10 @@ async def asyncio(
     `GET /backtest/user/{type}/executeSweep/{requestId}/{sweepId}`.
 
     `offset` and `attachDelay` apply to every dataset, each as for a sweep over that dataset
-    alone. An attach that falls outside the data of any dataset is `400` and names it. `offsets`
-    (several attaches in one sweep) and `walkForward` cannot be combined with a group yet and
-    are `400`. A group does not take `attachContext` yet either: it is `400` as well.
+    alone. `offsets` runs the grid at several attaches on every dataset, and the leaderboard then
+    scores a vector over datasets and offsets together. An attach that falls outside the data of
+    any dataset is `400` and names it; `POST .../executeSweepGroup/validate` lists them all.
+    `walkForward` and `attachContext` cannot be combined with a group yet and are `400`.
 
     The group counts as one of your running executions, however many datasets it holds.
 
@@ -424,13 +428,13 @@ async def asyncio(
         body (ExecuteSweepGroupRequest): A sweep over several of your datasets. It takes the
             fields of a sweep that apply to every
             dataset (`strategyId`, `sweep`, `baseConfig`, `equityCurve`, `minTradeFloor`, `shards`,
-            `offset`, `attachDelay`), and names the datasets in exactly one of two ways:
+            `offset` or `offsets`, `attachDelay`), and names the datasets in exactly one of two ways:
             `collectionId`,
             optionally with `excludeDatasetIds`, or `datasetIds`. Sending both `collectionId` and
             `datasetIds`, or neither, is `400`, and so is `excludeDatasetIds` without `collectionId`.
 
-            `offsets`, `walkForward` and `attachContext` are not accepted by a group yet and are
-            `400`. There is no range: each dataset runs over the whole span of its current version,
+            `walkForward` and `attachContext` are not accepted by a group yet and are `400`. There is
+            no range: each dataset runs over the whole span of its current version,
             which your plan's `maxRangeDays` must cover.
 
     Raises:

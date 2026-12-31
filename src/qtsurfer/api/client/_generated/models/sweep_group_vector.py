@@ -19,24 +19,27 @@ T = TypeVar("T", bound="SweepGroupVector")
 @_attrs_define
 class SweepGroupVector:
     """One parameter vector, scored over the datasets whose sweep has a result for it. `gridIx` is its position in the
-    grid, which is the `runIx` of its run in the sweep of every dataset.
+    grid, which is the `runIx` of its run in the sweep of every dataset, or its `vectorIx` there for a group with
+    `offsets`.
 
         Attributes:
             rank (int): Position of the vector in the order `rank` of the response chose.
             grid_ix (int): Deterministic zero-based position of the vector in the grid, stable across datasets and ranks. In
-                the sweep of each dataset it is the `runIx` of this vector.
+                the sweep of each dataset it is the `runIx` of this vector, or its `vectorIx` for a group with `offsets`.
             params (SweepGroupVectorParams): The parameter values of the vector.
             datasets (int): How many datasets have a result for the vector. Fewer than the datasets of the group while it
                 runs, or when the sweep of a dataset ended without reaching the vector.
-            entries (int): The datasets where the vector closed at least one trade and did not abort. A position still open
-                when the data ends, never closed, does not count.
+            entries (int): The datasets where the vector closed at least one trade and did not abort, or with `offsets` the
+                runs, one per dataset and offset. A position still open when the data ends, never closed, does not count.
             wins (int): The entries whose `pnlPct` is above zero.
             total_pnl_pct (float): The sum of `pnlPct` over the entries, in percent. A sum of percentages of the funds of
                 each run, not a compounded figure.
             aborted (bool): `true` when the run of the vector aborted on any dataset. Such a vector comes after all the
                 others in every order.
             by_dataset (list[SweepGroupCell]): The vector's result on each dataset that has one, in the order of `datasets`
-                of the response.
+                of the response; with `offsets`, one item per dataset and offset, in the order of both.
+            runs (int | Unset): How many runs the vector is scored over, one per dataset and offset. Present only for a
+                group with `offsets`; without them it is `datasets`.
             win_rate (float | Unset): `wins` over `entries`: the share of datasets where the vector gained. Absent when the
                 vector has no entries (`entries: 0`); never `null`. It is not the `winRate` of a sweep row, which is the share
                 of one run's trades that won.
@@ -54,6 +57,7 @@ class SweepGroupVector:
     total_pnl_pct: float
     aborted: bool
     by_dataset: list[SweepGroupCell]
+    runs: int | Unset = UNSET
     win_rate: float | Unset = UNSET
     profit_ratio: float | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -80,6 +84,8 @@ class SweepGroupVector:
             by_dataset_item = by_dataset_item_data.to_dict()
             by_dataset.append(by_dataset_item)
 
+        runs = self.runs
+
         win_rate = self.win_rate
 
         profit_ratio = self.profit_ratio
@@ -99,6 +105,8 @@ class SweepGroupVector:
                 "byDataset": by_dataset,
             }
         )
+        if runs is not UNSET:
+            field_dict["runs"] = runs
         if win_rate is not UNSET:
             field_dict["winRate"] = win_rate
         if profit_ratio is not UNSET:
@@ -135,6 +143,8 @@ class SweepGroupVector:
 
             by_dataset.append(by_dataset_item)
 
+        runs = d.pop("runs", UNSET)
+
         win_rate = d.pop("winRate", UNSET)
 
         profit_ratio = d.pop("profitRatio", UNSET)
@@ -149,6 +159,7 @@ class SweepGroupVector:
             total_pnl_pct=total_pnl_pct,
             aborted=aborted,
             by_dataset=by_dataset,
+            runs=runs,
             win_rate=win_rate,
             profit_ratio=profit_ratio,
         )

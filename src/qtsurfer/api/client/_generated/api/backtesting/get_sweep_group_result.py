@@ -8,7 +8,6 @@ from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.data_source_type import DataSourceType
 from ...models.execute_sweep_group_result import ExecuteSweepGroupResult
-from ...models.get_sweep_group_result_rank import GetSweepGroupResultRank
 from ...models.insufficient_scope_error import InsufficientScopeError
 from ...models.response_error import ResponseError
 from ...types import UNSET, Response, Unset
@@ -18,16 +17,15 @@ def _get_kwargs(
     type_: DataSourceType,
     group_id: str,
     *,
-    rank: GetSweepGroupResultRank | Unset = GetSweepGroupResultRank.WINRATE,
+    rank: str | Unset = "winRate",
+    offset: str | Unset = UNSET,
 ) -> dict[str, Any]:
 
     params: dict[str, Any] = {}
 
-    json_rank: str | Unset = UNSET
-    if not isinstance(rank, Unset):
-        json_rank = rank.value
+    params["rank"] = rank
 
-    params["rank"] = json_rank
+    params["offset"] = offset
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
@@ -88,7 +86,8 @@ def sync_detailed(
     group_id: str,
     *,
     client: AuthenticatedClient,
-    rank: GetSweepGroupResultRank | Unset = GetSweepGroupResultRank.WINRATE,
+    rank: str | Unset = "winRate",
+    offset: str | Unset = UNSET,
 ) -> Response[ExecuteSweepGroupResult | InsufficientScopeError | ResponseError]:
     """Get the progress and the leaderboard of a sweep over several datasets
 
@@ -115,6 +114,11 @@ def sync_detailed(
 
     No field of an entry is ever `null`: one that has no value is left out.
 
+    **With `offsets`** a vector has one run per dataset and offset, and every one of them counts
+    as a dataset does above: `entries`, `wins` and the sums are over all of them, `runs` says how
+    many there are, and `byDataset` has one item for each, with its `offset`. `offset` in the
+    query reads the leaderboard of one offset alone. `datasets` still counts datasets.
+
     Every sum is of `pnlPct`, never of `pnl`: a collection mixes instruments, `pnl` is in the
     currency of each, and only a percentage of the funds adds up across them. `pnl` is in
     `byDataset` to be read one dataset at a time.
@@ -124,10 +128,9 @@ def sync_detailed(
     and a vector aborted on any dataset comes after all the others, whatever its figures;
     within each of those groups the keys of the order apply, and `gridIx` ascending settles a
     tie on all of them. A `profitRatio` that is absent because no entry lost counts as the highest
-    value. `winRate` (the default): `winRate`, then `profitRatio`, then `totalPnlPct`, each
-    descending. `profitRatio`: `profitRatio`, then `winRate`, then `totalPnlPct`. `total`:
-    `totalPnlPct`, then `winRate`, then `profitRatio`. `sweep.objective` does not enter: it
-    orders each dataset's own sweep.
+    value. The keys are the metrics `rank` names, in its order and each descending, and then the
+    ones it leaves out, in the order `winRate`, `profitRatio`, `totalPnlPct`. `sweep.objective`
+    does not enter: it orders each dataset's own sweep.
 
     **While it runs.** A vector is counted over the datasets whose sweep has ended, and only
     those: a group that is `RUNNING` is a leaderboard of the datasets finished so far, and it can
@@ -142,7 +145,7 @@ def sync_detailed(
     Each dataset keeps its own `sweepId` and `requestId`, and its own sweep reads with
     `GET /backtest/user/{type}/executeSweep/{requestId}/{sweepId}`, its sensitivity and its
     equity curves included. The grid and the seed are the same in every dataset, so the `gridIx`
-    of an entry is the `runIx` of its run in each of them.
+    of an entry is the `runIx` of its run in each of them, or its `vectorIx` with `offsets`.
 
     A group that is unknown, has expired, or is another user's is `404`. A group reported
     finished stops counting as one of your running executions.
@@ -162,7 +165,8 @@ def sync_detailed(
               and the message names the sources that can be run.
              Example: ticker.
         group_id (str):  Example: grp_5d1e0b7c93a24f68.
-        rank (GetSweepGroupResultRank | Unset):  Default: GetSweepGroupResultRank.WINRATE.
+        rank (str | Unset):  Default: 'winRate'. Example: winRate,totalPnlPct,profitRatio.
+        offset (str | Unset):  Example: 10m.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -176,6 +180,7 @@ def sync_detailed(
         type_=type_,
         group_id=group_id,
         rank=rank,
+        offset=offset,
     )
 
     response = client.get_httpx_client().request(
@@ -190,7 +195,8 @@ def sync(
     group_id: str,
     *,
     client: AuthenticatedClient,
-    rank: GetSweepGroupResultRank | Unset = GetSweepGroupResultRank.WINRATE,
+    rank: str | Unset = "winRate",
+    offset: str | Unset = UNSET,
 ) -> ExecuteSweepGroupResult | InsufficientScopeError | ResponseError | None:
     """Get the progress and the leaderboard of a sweep over several datasets
 
@@ -217,6 +223,11 @@ def sync(
 
     No field of an entry is ever `null`: one that has no value is left out.
 
+    **With `offsets`** a vector has one run per dataset and offset, and every one of them counts
+    as a dataset does above: `entries`, `wins` and the sums are over all of them, `runs` says how
+    many there are, and `byDataset` has one item for each, with its `offset`. `offset` in the
+    query reads the leaderboard of one offset alone. `datasets` still counts datasets.
+
     Every sum is of `pnlPct`, never of `pnl`: a collection mixes instruments, `pnl` is in the
     currency of each, and only a percentage of the funds adds up across them. `pnl` is in
     `byDataset` to be read one dataset at a time.
@@ -226,10 +237,9 @@ def sync(
     and a vector aborted on any dataset comes after all the others, whatever its figures;
     within each of those groups the keys of the order apply, and `gridIx` ascending settles a
     tie on all of them. A `profitRatio` that is absent because no entry lost counts as the highest
-    value. `winRate` (the default): `winRate`, then `profitRatio`, then `totalPnlPct`, each
-    descending. `profitRatio`: `profitRatio`, then `winRate`, then `totalPnlPct`. `total`:
-    `totalPnlPct`, then `winRate`, then `profitRatio`. `sweep.objective` does not enter: it
-    orders each dataset's own sweep.
+    value. The keys are the metrics `rank` names, in its order and each descending, and then the
+    ones it leaves out, in the order `winRate`, `profitRatio`, `totalPnlPct`. `sweep.objective`
+    does not enter: it orders each dataset's own sweep.
 
     **While it runs.** A vector is counted over the datasets whose sweep has ended, and only
     those: a group that is `RUNNING` is a leaderboard of the datasets finished so far, and it can
@@ -244,7 +254,7 @@ def sync(
     Each dataset keeps its own `sweepId` and `requestId`, and its own sweep reads with
     `GET /backtest/user/{type}/executeSweep/{requestId}/{sweepId}`, its sensitivity and its
     equity curves included. The grid and the seed are the same in every dataset, so the `gridIx`
-    of an entry is the `runIx` of its run in each of them.
+    of an entry is the `runIx` of its run in each of them, or its `vectorIx` with `offsets`.
 
     A group that is unknown, has expired, or is another user's is `404`. A group reported
     finished stops counting as one of your running executions.
@@ -264,7 +274,8 @@ def sync(
               and the message names the sources that can be run.
              Example: ticker.
         group_id (str):  Example: grp_5d1e0b7c93a24f68.
-        rank (GetSweepGroupResultRank | Unset):  Default: GetSweepGroupResultRank.WINRATE.
+        rank (str | Unset):  Default: 'winRate'. Example: winRate,totalPnlPct,profitRatio.
+        offset (str | Unset):  Example: 10m.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -279,6 +290,7 @@ def sync(
         group_id=group_id,
         client=client,
         rank=rank,
+        offset=offset,
     ).parsed
 
 
@@ -287,7 +299,8 @@ async def asyncio_detailed(
     group_id: str,
     *,
     client: AuthenticatedClient,
-    rank: GetSweepGroupResultRank | Unset = GetSweepGroupResultRank.WINRATE,
+    rank: str | Unset = "winRate",
+    offset: str | Unset = UNSET,
 ) -> Response[ExecuteSweepGroupResult | InsufficientScopeError | ResponseError]:
     """Get the progress and the leaderboard of a sweep over several datasets
 
@@ -314,6 +327,11 @@ async def asyncio_detailed(
 
     No field of an entry is ever `null`: one that has no value is left out.
 
+    **With `offsets`** a vector has one run per dataset and offset, and every one of them counts
+    as a dataset does above: `entries`, `wins` and the sums are over all of them, `runs` says how
+    many there are, and `byDataset` has one item for each, with its `offset`. `offset` in the
+    query reads the leaderboard of one offset alone. `datasets` still counts datasets.
+
     Every sum is of `pnlPct`, never of `pnl`: a collection mixes instruments, `pnl` is in the
     currency of each, and only a percentage of the funds adds up across them. `pnl` is in
     `byDataset` to be read one dataset at a time.
@@ -323,10 +341,9 @@ async def asyncio_detailed(
     and a vector aborted on any dataset comes after all the others, whatever its figures;
     within each of those groups the keys of the order apply, and `gridIx` ascending settles a
     tie on all of them. A `profitRatio` that is absent because no entry lost counts as the highest
-    value. `winRate` (the default): `winRate`, then `profitRatio`, then `totalPnlPct`, each
-    descending. `profitRatio`: `profitRatio`, then `winRate`, then `totalPnlPct`. `total`:
-    `totalPnlPct`, then `winRate`, then `profitRatio`. `sweep.objective` does not enter: it
-    orders each dataset's own sweep.
+    value. The keys are the metrics `rank` names, in its order and each descending, and then the
+    ones it leaves out, in the order `winRate`, `profitRatio`, `totalPnlPct`. `sweep.objective`
+    does not enter: it orders each dataset's own sweep.
 
     **While it runs.** A vector is counted over the datasets whose sweep has ended, and only
     those: a group that is `RUNNING` is a leaderboard of the datasets finished so far, and it can
@@ -341,7 +358,7 @@ async def asyncio_detailed(
     Each dataset keeps its own `sweepId` and `requestId`, and its own sweep reads with
     `GET /backtest/user/{type}/executeSweep/{requestId}/{sweepId}`, its sensitivity and its
     equity curves included. The grid and the seed are the same in every dataset, so the `gridIx`
-    of an entry is the `runIx` of its run in each of them.
+    of an entry is the `runIx` of its run in each of them, or its `vectorIx` with `offsets`.
 
     A group that is unknown, has expired, or is another user's is `404`. A group reported
     finished stops counting as one of your running executions.
@@ -361,7 +378,8 @@ async def asyncio_detailed(
               and the message names the sources that can be run.
              Example: ticker.
         group_id (str):  Example: grp_5d1e0b7c93a24f68.
-        rank (GetSweepGroupResultRank | Unset):  Default: GetSweepGroupResultRank.WINRATE.
+        rank (str | Unset):  Default: 'winRate'. Example: winRate,totalPnlPct,profitRatio.
+        offset (str | Unset):  Example: 10m.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -375,6 +393,7 @@ async def asyncio_detailed(
         type_=type_,
         group_id=group_id,
         rank=rank,
+        offset=offset,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)
@@ -387,7 +406,8 @@ async def asyncio(
     group_id: str,
     *,
     client: AuthenticatedClient,
-    rank: GetSweepGroupResultRank | Unset = GetSweepGroupResultRank.WINRATE,
+    rank: str | Unset = "winRate",
+    offset: str | Unset = UNSET,
 ) -> ExecuteSweepGroupResult | InsufficientScopeError | ResponseError | None:
     """Get the progress and the leaderboard of a sweep over several datasets
 
@@ -414,6 +434,11 @@ async def asyncio(
 
     No field of an entry is ever `null`: one that has no value is left out.
 
+    **With `offsets`** a vector has one run per dataset and offset, and every one of them counts
+    as a dataset does above: `entries`, `wins` and the sums are over all of them, `runs` says how
+    many there are, and `byDataset` has one item for each, with its `offset`. `offset` in the
+    query reads the leaderboard of one offset alone. `datasets` still counts datasets.
+
     Every sum is of `pnlPct`, never of `pnl`: a collection mixes instruments, `pnl` is in the
     currency of each, and only a percentage of the funds adds up across them. `pnl` is in
     `byDataset` to be read one dataset at a time.
@@ -423,10 +448,9 @@ async def asyncio(
     and a vector aborted on any dataset comes after all the others, whatever its figures;
     within each of those groups the keys of the order apply, and `gridIx` ascending settles a
     tie on all of them. A `profitRatio` that is absent because no entry lost counts as the highest
-    value. `winRate` (the default): `winRate`, then `profitRatio`, then `totalPnlPct`, each
-    descending. `profitRatio`: `profitRatio`, then `winRate`, then `totalPnlPct`. `total`:
-    `totalPnlPct`, then `winRate`, then `profitRatio`. `sweep.objective` does not enter: it
-    orders each dataset's own sweep.
+    value. The keys are the metrics `rank` names, in its order and each descending, and then the
+    ones it leaves out, in the order `winRate`, `profitRatio`, `totalPnlPct`. `sweep.objective`
+    does not enter: it orders each dataset's own sweep.
 
     **While it runs.** A vector is counted over the datasets whose sweep has ended, and only
     those: a group that is `RUNNING` is a leaderboard of the datasets finished so far, and it can
@@ -441,7 +465,7 @@ async def asyncio(
     Each dataset keeps its own `sweepId` and `requestId`, and its own sweep reads with
     `GET /backtest/user/{type}/executeSweep/{requestId}/{sweepId}`, its sensitivity and its
     equity curves included. The grid and the seed are the same in every dataset, so the `gridIx`
-    of an entry is the `runIx` of its run in each of them.
+    of an entry is the `runIx` of its run in each of them, or its `vectorIx` with `offsets`.
 
     A group that is unknown, has expired, or is another user's is `404`. A group reported
     finished stops counting as one of your running executions.
@@ -461,7 +485,8 @@ async def asyncio(
               and the message names the sources that can be run.
              Example: ticker.
         group_id (str):  Example: grp_5d1e0b7c93a24f68.
-        rank (GetSweepGroupResultRank | Unset):  Default: GetSweepGroupResultRank.WINRATE.
+        rank (str | Unset):  Default: 'winRate'. Example: winRate,totalPnlPct,profitRatio.
+        offset (str | Unset):  Example: 10m.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -477,5 +502,6 @@ async def asyncio(
             group_id=group_id,
             client=client,
             rank=rank,
+            offset=offset,
         )
     ).parsed

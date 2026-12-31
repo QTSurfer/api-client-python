@@ -59,7 +59,8 @@ class DatasetImportRequest:
                   asynchronously, not at request time (see `DatasetImportState.error`). On `solana`,
                   which has candles only, omitted is the plan's default as candles on every plan.
                 * `cex` — one of `1s`, `5s`, `1m`, `3m`, `5m`, `15m`, `30m`, `1h`, `2h`, `4h`, `8h`,
-                  `12h`, `1d`, `1w`, `1q`, whether `dataType` is `ticker` or `klines`. Omitted = the
+                  `12h`, `1d`, `1w`, `1q`, whether `dataType` is `ticker` or `klines`. `1w` and `1q` bars
+                  open on a Monday, as in a preparation. Omitted = the
                   plan's default; on a plan that includes the native rate of a source, the finest
                   cadence every part of the range holds.
 

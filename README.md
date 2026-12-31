@@ -161,6 +161,7 @@ Each generated endpoint module exposes four entrypoints:
 | `api.strategy` | `delete_strategy` | `DELETE /strategy/{strategyId}` |
 | `api.strategy` | `get_strategy_code` | `GET /strategy/{strategyId}/code` |
 | `api.strategy` | `validate_strategy` | `POST /strategy/{strategyId}/validate` |
+| `api.backtesting` | `list_backtests` | `GET /backtests` — page your backtests, sweeps and sweep groups |
 | `api.backtesting` | `prepare_backtest` | `POST /backtest/{exchangeId}/{type}/prepare` |
 | `api.backtesting` | `get_prepare_status` | `GET /backtest/{exchangeId}/{type}/prepare/{jobId}` |
 | `api.backtesting` | `execute_backtest` | `POST /backtest/{exchangeId}/{type}/execute` |
@@ -168,6 +169,10 @@ Each generated endpoint module exposes four entrypoints:
 | `api.backtesting` | `get_backtest_result` | `GET /backtest/{exchangeId}/{type}/execute/{jobId}` |
 | `api.backtesting` | `execute_sweep` | `POST /backtest/{exchangeId}/{type}/executeSweep/{requestId}` |
 | `api.backtesting` | `get_sweep_result` | `GET /backtest/{exchangeId}/{type}/executeSweep/{requestId}/{sweepId}` |
+| `api.backtesting` | `execute_sweep_group` | `POST /backtest/user/{type}/executeSweepGroup` |
+| `api.backtesting` | `validate_sweep_group` | `POST /backtest/user/{type}/executeSweepGroup/validate` |
+| `api.backtesting` | `get_sweep_group_result` | `GET /backtest/user/{type}/executeSweepGroup/{groupId}` |
+| `api.backtesting` | `cancel_sweep_group` | `DELETE /backtest/user/{type}/executeSweepGroup/{groupId}` |
 | `api.backtesting` | `cancel_sweep` | `DELETE /backtest/{exchangeId}/{type}/executeSweep/{requestId}/{sweepId}` |
 | `api.backtesting` | `get_sweep_sensitivity` | `GET /backtest/{exchangeId}/{type}/executeSweep/{requestId}/{sweepId}/sensitivity` |
 | `api.backtesting` | `get_sweep_run_equity_curve` | `GET /backtest/{exchangeId}/{type}/executeSweep/{requestId}/{sweepId}/runs/{runIx}/equityCurve` |
@@ -209,8 +214,8 @@ Each generated endpoint module exposes four entrypoints:
 | `api.live_execution` | `delete_live_attachment_signals` | `DELETE /live/{runId}/attachments/{attachmentId}/signals` |
 | `api.live_execution` | `mint_live_connection_token` | `POST /live/token` |
 
-Eighty-nine of the spec's ninety operations, all reachable through `qtsurfer.api.client.api`
-as listed. The exception is `compileStrategy` (`POST /strategy`), whose `text/plain` request body
+All 96 generated operations are reachable through `qtsurfer.api.client.api` (see the
+[API reference](https://www.qtsurfer.com/docs/developers/api) for the full list). The exception is `compileStrategy` (`POST /strategy`), whose `text/plain` request body
 openapi-python-client does not support, so no module is generated for it — call it through the
 underlying `httpx` client.
 

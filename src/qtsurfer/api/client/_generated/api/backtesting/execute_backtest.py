@@ -140,7 +140,7 @@ def sync_detailed(
     filled in) and the run reproduces the row.
 
     Optionally takes `baseConfig`, the same `SweepBaseConfig` shape `executeSweep` accepts —
-    `initialFunding`, `feeRate`, `percentAmountToLock`, etc. — so the same object can be reused
+    `initialFunding`, `feeRate`, `entryPct`, etc. — so the same object can be reused
     against either endpoint. This endpoint has one effective fee rate rather than a sweep's
     independent buy/sell legs: a `baseConfig` that resolves to different buy/sell rates, or sets
     a non-default `feeLeg`, is rejected with `400` rather than silently collapsed to one side.
@@ -234,7 +234,7 @@ def sync(
     filled in) and the run reproduces the row.
 
     Optionally takes `baseConfig`, the same `SweepBaseConfig` shape `executeSweep` accepts —
-    `initialFunding`, `feeRate`, `percentAmountToLock`, etc. — so the same object can be reused
+    `initialFunding`, `feeRate`, `entryPct`, etc. — so the same object can be reused
     against either endpoint. This endpoint has one effective fee rate rather than a sweep's
     independent buy/sell legs: a `baseConfig` that resolves to different buy/sell rates, or sets
     a non-default `feeLeg`, is rejected with `400` rather than silently collapsed to one side.
@@ -323,7 +323,7 @@ async def asyncio_detailed(
     filled in) and the run reproduces the row.
 
     Optionally takes `baseConfig`, the same `SweepBaseConfig` shape `executeSweep` accepts —
-    `initialFunding`, `feeRate`, `percentAmountToLock`, etc. — so the same object can be reused
+    `initialFunding`, `feeRate`, `entryPct`, etc. — so the same object can be reused
     against either endpoint. This endpoint has one effective fee rate rather than a sweep's
     independent buy/sell legs: a `baseConfig` that resolves to different buy/sell rates, or sets
     a non-default `feeLeg`, is rejected with `400` rather than silently collapsed to one side.
@@ -415,7 +415,7 @@ async def asyncio(
     filled in) and the run reproduces the row.
 
     Optionally takes `baseConfig`, the same `SweepBaseConfig` shape `executeSweep` accepts —
-    `initialFunding`, `feeRate`, `percentAmountToLock`, etc. — so the same object can be reused
+    `initialFunding`, `feeRate`, `entryPct`, etc. — so the same object can be reused
     against either endpoint. This endpoint has one effective fee rate rather than a sweep's
     independent buy/sell legs: a `baseConfig` that resolves to different buy/sell rates, or sets
     a non-default `feeLeg`, is rejected with `400` rather than silently collapsed to one side.

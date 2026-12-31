@@ -10,6 +10,7 @@ from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
     from ..models.equity_curve_result import EquityCurveResult
+    from ..models.sweep_across_offsets import SweepAcrossOffsets
     from ..models.sweep_offset_row import SweepOffsetRow
     from ..models.sweep_run_row_params import SweepRunRowParams
     from ..models.sweep_run_row_refused_orders_item import SweepRunRowRefusedOrdersItem
@@ -54,6 +55,9 @@ class SweepRunRow:
             complete (bool | Unset): `true` when the vector has a result at every offset. A vector that is not complete is
                 ranked on the offsets finished so far, after the complete ones, and can move when the rest arrive. Present only
                 on the entries of the `robust` view.
+            across_offsets (SweepAcrossOffsets | Unset): What one parameter vector did across the offsets it has a result
+                for. The offsets of a sweep read the same data from different moments, so `totalPnlPct` is a figure to compare
+                vectors with, not the return of a portfolio.
             by_offset (list[SweepOffsetRow] | Unset): The vector's result at each offset it has finished, in the order of
                 `offsets`. Present only on the entries of the `robust` view.
             plateau_score (float | Unset): The objective of the worst run in this point's immediate neighbourhood — how well
@@ -111,6 +115,7 @@ class SweepRunRow:
     vector_ix: int | Unset = UNSET
     offsets_done: int | Unset = UNSET
     complete: bool | Unset = UNSET
+    across_offsets: SweepAcrossOffsets | Unset = UNSET
     by_offset: list[SweepOffsetRow] | Unset = UNSET
     plateau_score: float | Unset = UNSET
     neighbour_count: int | Unset = UNSET
@@ -165,6 +170,10 @@ class SweepRunRow:
         offsets_done = self.offsets_done
 
         complete = self.complete
+
+        across_offsets: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.across_offsets, Unset):
+            across_offsets = self.across_offsets.to_dict()
 
         by_offset: list[dict[str, Any]] | Unset = UNSET
         if not isinstance(self.by_offset, Unset):
@@ -237,6 +246,8 @@ class SweepRunRow:
             field_dict["offsetsDone"] = offsets_done
         if complete is not UNSET:
             field_dict["complete"] = complete
+        if across_offsets is not UNSET:
+            field_dict["acrossOffsets"] = across_offsets
         if by_offset is not UNSET:
             field_dict["byOffset"] = by_offset
         if plateau_score is not UNSET:
@@ -271,6 +282,7 @@ class SweepRunRow:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.equity_curve_result import EquityCurveResult
+        from ..models.sweep_across_offsets import SweepAcrossOffsets
         from ..models.sweep_offset_row import SweepOffsetRow
         from ..models.sweep_run_row_params import SweepRunRowParams
         from ..models.sweep_run_row_refused_orders_item import SweepRunRowRefusedOrdersItem
@@ -313,6 +325,13 @@ class SweepRunRow:
         offsets_done = d.pop("offsetsDone", UNSET)
 
         complete = d.pop("complete", UNSET)
+
+        _across_offsets = d.pop("acrossOffsets", UNSET)
+        across_offsets: SweepAcrossOffsets | Unset
+        if isinstance(_across_offsets, Unset):
+            across_offsets = UNSET
+        else:
+            across_offsets = SweepAcrossOffsets.from_dict(_across_offsets)
 
         _by_offset = d.pop("byOffset", UNSET)
         by_offset: list[SweepOffsetRow] | Unset = UNSET
@@ -381,6 +400,7 @@ class SweepRunRow:
             vector_ix=vector_ix,
             offsets_done=offsets_done,
             complete=complete,
+            across_offsets=across_offsets,
             by_offset=by_offset,
             plateau_score=plateau_score,
             neighbour_count=neighbour_count,

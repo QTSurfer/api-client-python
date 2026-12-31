@@ -91,7 +91,7 @@ class LiveRun:
                 the same, plus
                 `output` and `accounts`. An empty object takes every default. A few defaults and limits are
                 a paper run's own, and each field says which: the upper bound of `initialFunding`, the
-                default of `percentAmountToLock`, which depends on `accounts`, and what an omitted
+                default of `entryPct`, which depends on `accounts`, and what an omitted
                 `emulator` does. `emulator` takes the same object as a sweep's `baseConfig`.
                 By default each quote currency the run trades gets its own simulated account, opened with
                 `initialFunding` in that currency; with `accounts: instrument` each instrument gets one

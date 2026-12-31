@@ -22,7 +22,8 @@ class ExecuteSweepGroupResultProgress:
             before, to less, as a dataset counts only once its sweep ends.
         runs_failed (int): Runs without a result because they failed, across the datasets whose sweep has ended.
         runs_cancelled (int): Runs of the datasets whose sweep was cancelled; each counts all of its runs here.
-        runs (int): The runs of the whole group, `gridSize` times `datasets`.
+        runs (int): The runs of the whole group, the grid times `datasets`, times the offsets if there are any. The
+            query's `offset` does not change it.
     """
 
     datasets_done: int

@@ -6,13 +6,15 @@ from typing import Any, TypeVar
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
+from ..types import UNSET, Unset
+
 T = TypeVar("T", bound="SweepGroupCell")
 
 
 @_attrs_define
 class SweepGroupCell:
-    """What one vector did on one dataset. `pnl` is in the currency of that dataset's instrument and is not added across
-    datasets; `pnlPct` is.
+    """What one vector did on one dataset, at one offset for a group with `offsets`. `pnl` is in the currency of that
+    dataset's instrument and is not added across datasets; `pnlPct` is.
 
         Attributes:
             dataset_id (str):  Example: ds_3f9a1c2e7b0d4a5f.
@@ -24,6 +26,8 @@ class SweepGroupCell:
             pnl_pct (float): Same units as `pnlPct` of a sweep row, percent (0-100 scale).
             pnl (float): Absolute net PnL in the currency of this dataset's instrument.
             aborted (bool): The run aborted, so it is not an entry.
+            offset (str | Unset): The offset the run attached at, as `offsets` of the response spells it. Present only for a
+                group with `offsets`.
     """
 
     dataset_id: str
@@ -32,6 +36,7 @@ class SweepGroupCell:
     pnl_pct: float
     pnl: float
     aborted: bool
+    offset: str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -47,6 +52,8 @@ class SweepGroupCell:
 
         aborted = self.aborted
 
+        offset = self.offset
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -59,6 +66,8 @@ class SweepGroupCell:
                 "aborted": aborted,
             }
         )
+        if offset is not UNSET:
+            field_dict["offset"] = offset
 
         return field_dict
 
@@ -77,6 +86,8 @@ class SweepGroupCell:
 
         aborted = d.pop("aborted")
 
+        offset = d.pop("offset", UNSET)
+
         sweep_group_cell = cls(
             dataset_id=dataset_id,
             trades=trades,
@@ -84,6 +95,7 @@ class SweepGroupCell:
             pnl_pct=pnl_pct,
             pnl=pnl,
             aborted=aborted,
+            offset=offset,
         )
 
         sweep_group_cell.additional_properties = d

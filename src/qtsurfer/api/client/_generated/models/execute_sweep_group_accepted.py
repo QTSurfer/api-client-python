@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -33,11 +33,14 @@ class ExecuteSweepGroupAccepted:
         datasets (list[SweepGroupDataset]): The datasets the group froze, in ascending order of `datasetId`, whatever
             order they were named in. This is the list every read of the group answers with.
         grid_size (int): The parameter vectors the grid expands to, the same in every dataset.
-        total_runs (int): The runs of the whole group, `gridSize` times the number of datasets.
+        total_runs (int): The runs of the whole group, `gridSize` times the number of datasets, times the offsets if
+            there are any.
         seed (int): Effective seed used to expand the grid, the same for every dataset.
         offset (str | Unset): The `offset` every dataset attaches at, in one spelling (`1h30m` for `90m`, a date-time in
             UTC). Present only when the submit carried one.
-        attach_delay (str | Unset): The `attachDelay` every dataset attaches at, present with `offset`.
+        attach_delay (str | Unset): The `attachDelay` every dataset attaches at, present with `offset` or `offsets`.
+        offsets (list[str] | Unset): The offsets every dataset runs at, in one spelling each and smallest first. Present
+            only when the submit carried them.
     """
 
     group_id: str
@@ -48,6 +51,7 @@ class ExecuteSweepGroupAccepted:
     seed: int
     offset: str | Unset = UNSET
     attach_delay: str | Unset = UNSET
+    offsets: list[str] | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -70,6 +74,10 @@ class ExecuteSweepGroupAccepted:
 
         attach_delay = self.attach_delay
 
+        offsets: list[str] | Unset = UNSET
+        if not isinstance(self.offsets, Unset):
+            offsets = self.offsets
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -86,6 +94,8 @@ class ExecuteSweepGroupAccepted:
             field_dict["offset"] = offset
         if attach_delay is not UNSET:
             field_dict["attachDelay"] = attach_delay
+        if offsets is not UNSET:
+            field_dict["offsets"] = offsets
 
         return field_dict
 
@@ -115,6 +125,8 @@ class ExecuteSweepGroupAccepted:
 
         attach_delay = d.pop("attachDelay", UNSET)
 
+        offsets = cast(list[str], d.pop("offsets", UNSET))
+
         execute_sweep_group_accepted = cls(
             group_id=group_id,
             queued=queued,
@@ -124,6 +136,7 @@ class ExecuteSweepGroupAccepted:
             seed=seed,
             offset=offset,
             attach_delay=attach_delay,
+            offsets=offsets,
         )
 
         execute_sweep_group_accepted.additional_properties = d

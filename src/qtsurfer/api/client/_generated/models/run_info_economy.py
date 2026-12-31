@@ -34,6 +34,9 @@ class RunInfoEconomy:
             funding (float | Unset): The funds the run started with, in the quote currency of the instrument it traded: a
                 funding of `100` is 100 units of that currency (USDT on `BTC/USDT`, SOL on a pool quoted in SOL), so the same
                 number is a different amount on a pair quoted in another currency. For a paper account, its own quote currency.
+                When `initialFunding` was given by currency it is the amount of the instrument's quote currency; the `runInfo`
+                of a sweep group has none when its datasets started with different amounts, and each entry of `datasets` says
+                its own.
             buy_fee (float | Unset): The fee rate of a buy, a decimal fraction (`0.001` is 0.1%): the one charged, which is
                 the `buyFeeRate` of the `classic` emulator when its `params` give one. Absent when the emulator's `params` hold
                 the fees.
@@ -41,8 +44,8 @@ class RunInfoEconomy:
                 `sellFeeRate` of the `classic` emulator when its `params` give one. Absent when the emulator's `params` hold the
                 fees.
             fee_leg (RunInfoEconomyFeeLeg | Unset): The asset the fees are charged in.
-            percent_amount_to_lock (float | Unset): The share of the account each entry locks, in percent. `100` for a run
-                that locks everything that is free, which is what a run does when its request sets none.
+            entry_pct (float | Unset): The share of the account each entry locks, in percent. `100` for a run that locks
+                everything that is free, which is what a run does when its request sets none.
             currency (str | Unset): The currency `funding` is counted in: the quote currency of the instrument the run
                 traded (`USDT` on `BTC/USDT` and on `BTC/USDT:USDT`). In a sweep group, present only when every dataset's
                 instrument has the same one. Absent when it cannot be told from the instrument, and on a paper run, whose
@@ -53,7 +56,7 @@ class RunInfoEconomy:
     buy_fee: float | Unset = UNSET
     sell_fee: float | Unset = UNSET
     fee_leg: RunInfoEconomyFeeLeg | Unset = UNSET
-    percent_amount_to_lock: float | Unset = UNSET
+    entry_pct: float | Unset = UNSET
     currency: str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -68,7 +71,7 @@ class RunInfoEconomy:
         if not isinstance(self.fee_leg, Unset):
             fee_leg = self.fee_leg.value
 
-        percent_amount_to_lock = self.percent_amount_to_lock
+        entry_pct = self.entry_pct
 
         currency = self.currency
 
@@ -83,8 +86,8 @@ class RunInfoEconomy:
             field_dict["sellFee"] = sell_fee
         if fee_leg is not UNSET:
             field_dict["feeLeg"] = fee_leg
-        if percent_amount_to_lock is not UNSET:
-            field_dict["percentAmountToLock"] = percent_amount_to_lock
+        if entry_pct is not UNSET:
+            field_dict["entryPct"] = entry_pct
         if currency is not UNSET:
             field_dict["currency"] = currency
 
@@ -106,7 +109,7 @@ class RunInfoEconomy:
         else:
             fee_leg = RunInfoEconomyFeeLeg(_fee_leg)
 
-        percent_amount_to_lock = d.pop("percentAmountToLock", UNSET)
+        entry_pct = d.pop("entryPct", UNSET)
 
         currency = d.pop("currency", UNSET)
 
@@ -115,7 +118,7 @@ class RunInfoEconomy:
             buy_fee=buy_fee,
             sell_fee=sell_fee,
             fee_leg=fee_leg,
-            percent_amount_to_lock=percent_amount_to_lock,
+            entry_pct=entry_pct,
             currency=currency,
         )
 

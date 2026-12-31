@@ -34,6 +34,10 @@ class SweepGroupDataset:
             request_id (str): The prepare this dataset's sweep reads, as the `requestId` path parameter of the sweep routes.
                 Example: 5ikYAMIO....
             sweep_id (str): This dataset's own sweep, over the whole grid. Example: swp_95e47a7f0966ce11.
+            currency (str | Unset): The quote currency of the dataset's instrument, the one its `pnl` and `funding` are
+                counted in. Absent when it cannot be told from the instrument. Example: USDT.
+            funding (float | Unset): The funds each run of this dataset started with, in `currency`. Absent with it, and
+                when the plan varies `backtestFunding`, as the runs did not share one. Example: 1000.
             status (SweepGroupDatasetStatus | Unset): The status of this dataset's own sweep, in the vocabulary of a sweep.
                 Present when the group is read, not in the answer to the submit.
             fail_reason (str | Unset): Why this dataset's sweep produced less than it should, as `failReason` of a sweep.
@@ -48,6 +52,8 @@ class SweepGroupDataset:
     to: datetime.datetime
     request_id: str
     sweep_id: str
+    currency: str | Unset = UNSET
+    funding: float | Unset = UNSET
     status: SweepGroupDatasetStatus | Unset = UNSET
     fail_reason: str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -69,6 +75,10 @@ class SweepGroupDataset:
 
         sweep_id = self.sweep_id
 
+        currency = self.currency
+
+        funding = self.funding
+
         status: str | Unset = UNSET
         if not isinstance(self.status, Unset):
             status = self.status.value
@@ -89,6 +99,10 @@ class SweepGroupDataset:
                 "sweepId": sweep_id,
             }
         )
+        if currency is not UNSET:
+            field_dict["currency"] = currency
+        if funding is not UNSET:
+            field_dict["funding"] = funding
         if status is not UNSET:
             field_dict["status"] = status
         if fail_reason is not UNSET:
@@ -115,6 +129,10 @@ class SweepGroupDataset:
 
         sweep_id = d.pop("sweepId")
 
+        currency = d.pop("currency", UNSET)
+
+        funding = d.pop("funding", UNSET)
+
         _status = d.pop("status", UNSET)
         status: SweepGroupDatasetStatus | Unset
         if isinstance(_status, Unset):
@@ -133,6 +151,8 @@ class SweepGroupDataset:
             to=to,
             request_id=request_id,
             sweep_id=sweep_id,
+            currency=currency,
+            funding=funding,
             status=status,
             fail_reason=fail_reason,
         )

@@ -22,7 +22,7 @@ PUBLIC_API = "qtsurfer.api.client.api"
 #: Operations declared by the OpenAPI spec this package is generated from.
 #: Every one of them must be accounted for below, either as a generated module
 #: or as a documented exception.
-SPEC_OPERATION_COUNT = 95
+SPEC_OPERATION_COUNT = 97
 
 #: Each spec ``operationId`` the generator turns into an endpoint module, mapped
 #: to the ``(tag package, module name)`` it lands under.
@@ -59,12 +59,14 @@ SPEC_ENDPOINTS: dict[str, tuple[str, str]] = {
     "listStrategies": ("strategy", "list_strategies"),
     "deleteStrategy": ("strategy", "delete_strategy"),
     "getStrategyCode": ("strategy", "get_strategy_code"),
+    "listBacktests": ("backtesting", "list_backtests"),
     "prepareBacktest": ("backtesting", "prepare_backtest"),
     "getPrepareStatus": ("backtesting", "get_prepare_status"),
     "executeSweep": ("backtesting", "execute_sweep"),
     "getSweepResult": ("backtesting", "get_sweep_result"),
     "validateSweep": ("backtesting", "validate_sweep"),
     "cancelSweep": ("backtesting", "cancel_sweep"),
+    "validateSweepGroup": ("backtesting", "validate_sweep_group"),
     "executeSweepGroup": ("backtesting", "execute_sweep_group"),
     "getSweepGroupResult": ("backtesting", "get_sweep_group_result"),
     "cancelSweepGroup": ("backtesting", "cancel_sweep_group"),

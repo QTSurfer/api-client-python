@@ -37,8 +37,10 @@ class PaperRunInfo:
                 default give the same value (`initialFunding`, the fee rates, `feeLeg`, `accounts`
                 and `emulator`, where leaving it out is `auto`), and so do sending the same object
                 with its keys in another order and writing `100` or `100.0`. The exception is
-                `percentAmountToLock`: left out, the size of an entry depends on the strategy and on
-                the account mode, so it is not the same as sending any value.
+                `entryPct`: left out, the size of an entry depends on the strategy and on
+                the account mode, so it is not the same as sending any value. An `initialFunding` given
+                by currency is not the same configuration as a number, even when every account gets
+                that number.
 
                 The strategy `params` of the run, its name, its visibility, its stage and the `output`
                 of its `paper` block are not among its inputs, nor are the versions of the engine, the

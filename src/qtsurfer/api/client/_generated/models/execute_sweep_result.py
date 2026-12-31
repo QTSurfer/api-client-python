@@ -98,7 +98,9 @@ class ExecuteSweepResult:
             and its own `pbo`. Present only for a sweep submitted with `offsets`.
         ranking (ExecuteSweepResultRanking | Unset): Which ordering was actually applied, which is not always the one
             requested: a sweep with no stored parameter grid cannot be plateau-ranked and falls back to `raw`. Always `raw`
-            when `order=natural`.
+            when `order=natural` and when `rank` was applied.
+        rank (str | Unset): The metrics across the offsets the leaderboard is ordered by, as asked for in `rank`,
+            without spaces. Present only when `rank` was applied. Example: winRate,totalPnlPct,profitRatio.
         pbo (float | Unset): Probability of backtest overfitting for the sweep as a whole, by combinatorially symmetric
             cross-validation: how often the configuration that won in-sample lands below median out-of-sample. Above ~0.5
             the sweep is selecting noise, whatever its top row says. Computed once when the last shard finishes, so it is
@@ -141,6 +143,7 @@ class ExecuteSweepResult:
     grid_size: int | Unset = UNSET
     attaches: list[SweepOffsetAttach] | Unset = UNSET
     ranking: ExecuteSweepResultRanking | Unset = UNSET
+    rank: str | Unset = UNSET
     pbo: float | Unset = UNSET
     pbo_splits: int | Unset = UNSET
     fail_reason: str | Unset = UNSET
@@ -208,6 +211,8 @@ class ExecuteSweepResult:
         if not isinstance(self.ranking, Unset):
             ranking = self.ranking.value
 
+        rank = self.rank
+
         pbo = self.pbo
 
         pbo_splits = self.pbo_splits
@@ -255,6 +260,8 @@ class ExecuteSweepResult:
             field_dict["attaches"] = attaches
         if ranking is not UNSET:
             field_dict["ranking"] = ranking
+        if rank is not UNSET:
+            field_dict["rank"] = rank
         if pbo is not UNSET:
             field_dict["pbo"] = pbo
         if pbo_splits is not UNSET:
@@ -355,6 +362,8 @@ class ExecuteSweepResult:
         else:
             ranking = ExecuteSweepResultRanking(_ranking)
 
+        rank = d.pop("rank", UNSET)
+
         pbo = d.pop("pbo", UNSET)
 
         pbo_splits = d.pop("pboSplits", UNSET)
@@ -389,6 +398,7 @@ class ExecuteSweepResult:
             grid_size=grid_size,
             attaches=attaches,
             ranking=ranking,
+            rank=rank,
             pbo=pbo,
             pbo_splits=pbo_splits,
             fail_reason=fail_reason,

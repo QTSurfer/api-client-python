@@ -26,6 +26,7 @@ def _get_kwargs(
     order: GetSweepResultOrder | Unset = GetSweepResultOrder.RANKED,
     ranking: GetSweepResultRanking | Unset = GetSweepResultRanking.PLATEAU,
     offset: str | Unset = UNSET,
+    rank: str | Unset = UNSET,
 ) -> dict[str, Any]:
 
     params: dict[str, Any] = {}
@@ -49,6 +50,8 @@ def _get_kwargs(
     params["ranking"] = json_ranking
 
     params["offset"] = offset
+
+    params["rank"] = rank
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
@@ -117,6 +120,7 @@ def sync_detailed(
     order: GetSweepResultOrder | Unset = GetSweepResultOrder.RANKED,
     ranking: GetSweepResultRanking | Unset = GetSweepResultRanking.PLATEAU,
     offset: str | Unset = UNSET,
+    rank: str | Unset = UNSET,
 ) -> Response[ExecuteSweepResult | InsufficientScopeError | ResponseError]:
     """Get sweep progress and results
 
@@ -162,6 +166,11 @@ def sync_detailed(
     submitted with only that `offset` reads. `order=natural` stays flat: one row per run in
     `runIx` order, each row carrying its `offset`.
 
+    `rank` orders the `robust` view by what each vector did **across** its offsets instead of by
+    its worst one: the offsets where it gained, and how much, with the metrics and the rules a
+    group applies across datasets. The three groups of entries stay. Each entry then carries
+    those figures in `acrossOffsets`; its own fields are still the row of its worst offset.
+
     Args:
         exchange_id (str):  Example: binance.
         type_ (DataSourceType): Managed exchange data sources available for backtesting.
@@ -183,6 +192,7 @@ def sync_detailed(
         order (GetSweepResultOrder | Unset):  Default: GetSweepResultOrder.RANKED.
         ranking (GetSweepResultRanking | Unset):  Default: GetSweepResultRanking.PLATEAU.
         offset (str | Unset):
+        rank (str | Unset):  Example: winRate,totalPnlPct,profitRatio.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -201,6 +211,7 @@ def sync_detailed(
         order=order,
         ranking=ranking,
         offset=offset,
+        rank=rank,
     )
 
     response = client.get_httpx_client().request(
@@ -221,6 +232,7 @@ def sync(
     order: GetSweepResultOrder | Unset = GetSweepResultOrder.RANKED,
     ranking: GetSweepResultRanking | Unset = GetSweepResultRanking.PLATEAU,
     offset: str | Unset = UNSET,
+    rank: str | Unset = UNSET,
 ) -> ExecuteSweepResult | InsufficientScopeError | ResponseError | None:
     """Get sweep progress and results
 
@@ -266,6 +278,11 @@ def sync(
     submitted with only that `offset` reads. `order=natural` stays flat: one row per run in
     `runIx` order, each row carrying its `offset`.
 
+    `rank` orders the `robust` view by what each vector did **across** its offsets instead of by
+    its worst one: the offsets where it gained, and how much, with the metrics and the rules a
+    group applies across datasets. The three groups of entries stay. Each entry then carries
+    those figures in `acrossOffsets`; its own fields are still the row of its worst offset.
+
     Args:
         exchange_id (str):  Example: binance.
         type_ (DataSourceType): Managed exchange data sources available for backtesting.
@@ -287,6 +304,7 @@ def sync(
         order (GetSweepResultOrder | Unset):  Default: GetSweepResultOrder.RANKED.
         ranking (GetSweepResultRanking | Unset):  Default: GetSweepResultRanking.PLATEAU.
         offset (str | Unset):
+        rank (str | Unset):  Example: winRate,totalPnlPct,profitRatio.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -306,6 +324,7 @@ def sync(
         order=order,
         ranking=ranking,
         offset=offset,
+        rank=rank,
     ).parsed
 
 
@@ -320,6 +339,7 @@ async def asyncio_detailed(
     order: GetSweepResultOrder | Unset = GetSweepResultOrder.RANKED,
     ranking: GetSweepResultRanking | Unset = GetSweepResultRanking.PLATEAU,
     offset: str | Unset = UNSET,
+    rank: str | Unset = UNSET,
 ) -> Response[ExecuteSweepResult | InsufficientScopeError | ResponseError]:
     """Get sweep progress and results
 
@@ -365,6 +385,11 @@ async def asyncio_detailed(
     submitted with only that `offset` reads. `order=natural` stays flat: one row per run in
     `runIx` order, each row carrying its `offset`.
 
+    `rank` orders the `robust` view by what each vector did **across** its offsets instead of by
+    its worst one: the offsets where it gained, and how much, with the metrics and the rules a
+    group applies across datasets. The three groups of entries stay. Each entry then carries
+    those figures in `acrossOffsets`; its own fields are still the row of its worst offset.
+
     Args:
         exchange_id (str):  Example: binance.
         type_ (DataSourceType): Managed exchange data sources available for backtesting.
@@ -386,6 +411,7 @@ async def asyncio_detailed(
         order (GetSweepResultOrder | Unset):  Default: GetSweepResultOrder.RANKED.
         ranking (GetSweepResultRanking | Unset):  Default: GetSweepResultRanking.PLATEAU.
         offset (str | Unset):
+        rank (str | Unset):  Example: winRate,totalPnlPct,profitRatio.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -404,6 +430,7 @@ async def asyncio_detailed(
         order=order,
         ranking=ranking,
         offset=offset,
+        rank=rank,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)
@@ -422,6 +449,7 @@ async def asyncio(
     order: GetSweepResultOrder | Unset = GetSweepResultOrder.RANKED,
     ranking: GetSweepResultRanking | Unset = GetSweepResultRanking.PLATEAU,
     offset: str | Unset = UNSET,
+    rank: str | Unset = UNSET,
 ) -> ExecuteSweepResult | InsufficientScopeError | ResponseError | None:
     """Get sweep progress and results
 
@@ -467,6 +495,11 @@ async def asyncio(
     submitted with only that `offset` reads. `order=natural` stays flat: one row per run in
     `runIx` order, each row carrying its `offset`.
 
+    `rank` orders the `robust` view by what each vector did **across** its offsets instead of by
+    its worst one: the offsets where it gained, and how much, with the metrics and the rules a
+    group applies across datasets. The three groups of entries stay. Each entry then carries
+    those figures in `acrossOffsets`; its own fields are still the row of its worst offset.
+
     Args:
         exchange_id (str):  Example: binance.
         type_ (DataSourceType): Managed exchange data sources available for backtesting.
@@ -488,6 +521,7 @@ async def asyncio(
         order (GetSweepResultOrder | Unset):  Default: GetSweepResultOrder.RANKED.
         ranking (GetSweepResultRanking | Unset):  Default: GetSweepResultRanking.PLATEAU.
         offset (str | Unset):
+        rank (str | Unset):  Example: winRate,totalPnlPct,profitRatio.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -508,5 +542,6 @@ async def asyncio(
             order=order,
             ranking=ranking,
             offset=offset,
+            rank=rank,
         )
     ).parsed
